@@ -3,83 +3,171 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mô phỏng AI Tối ưu Beamforming - Massive MIMO 5G</title>
+  <title>Phòng thí nghiệm Mô phỏng 5G Massive MIMO & AI Beamforming</title>
   <style>
     :root {
-      --bg: #f4f7fb;
+      --bg: #eef2f6;
       --card: #ffffff;
+      --navy: #0f172a;
       --primary: #1d4ed8;
       --primary-hover: #1e40af;
-      --accent: #0f766e;
+      --teal: #0f766e;
+      --red: #dc2626;
+      --amber: #d97706;
       --text: #1e293b;
       --muted: #64748b;
-      --border: #e2e8f0;
+      --border: #cbd5e1;
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
     header {
-      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      background: linear-gradient(135deg, #090d16 0%, #172554 55%, #1e3a8a 100%);
       color: #fff;
-      padding: 20px 28px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+      padding: 18px 26px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
     }
-    header h1 { margin: 0 0 6px; font-size: 1.45rem; }
-    header p { margin: 0; color: #cbd5e1; font-size: 0.92rem; }
-    .container { max-width: 1320px; margin: 22px auto; padding: 0 18px; }
+    header h1 { margin: 0 0 4px; font-size: 1.38rem; letter-spacing: 0.2px; }
+    header p { margin: 0; color: #cbd5e1; font-size: 0.88rem; }
+    .badge-5g {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .container { max-width: 1360px; margin: 18px auto; padding: 0 16px; }
     .card {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 20px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-      margin-bottom: 20px;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px 20px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
     }
     .card h2 {
-      margin: 0 0 14px;
-      font-size: 1.06rem;
-      color: #0f172a;
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--navy);
       border-left: 4px solid var(--primary);
       padding-left: 10px;
     }
+    /* SÂN KHẤU RADAR / SÓNG 5G TRỰC QUAN */
+    .arena-wrap {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    @media (max-width: 960px) {
+      .arena-wrap { grid-template-columns: 1fr; }
+    }
+    .arena-canvas-box {
+      position: relative;
+      height: 310px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0b1120;
+      border: 1px solid #1e293b;
+    }
+    .arena-canvas-box canvas { width: 100%; height: 100%; display: block; }
+    .arena-panel {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-teal:hover:not(:disabled) { background: #115e59; }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-amber:hover:not(:disabled) { background: #b45309; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--border); }
+    .btn-outline:hover:not(:disabled) { background: #f1f5f9; }
+
+    /* THANH TABS CHỌN 4 TRƯỜNG HỢP MÔ PHỎNG */
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      background: #e2e8f0;
+      padding: 6px;
+      border-radius: 12px;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 210px;
+      background: transparent;
+      color: #334155;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
     .controls-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
       align-items: end;
+      margin-bottom: 12px;
     }
     .control-group label {
       display: block;
-      font-size: 0.84rem;
-      font-weight: 600;
+      font-size: 0.8rem;
+      font-weight: 700;
       color: var(--muted);
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
     select, input[type="range"] {
       width: 100%;
-      padding: 8px 10px;
+      padding: 7px 10px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       background: #fff;
     }
-    button.btn-run {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 18px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
-      width: 100%;
-    }
-    button.btn-run:hover { background: var(--primary-hover); }
-    button.btn-run:disabled { background: #94a3b8; cursor: not-allowed; }
     .status-bar {
-      margin-top: 12px;
-      font-size: 0.88rem;
-      color: var(--accent);
+      font-size: 0.85rem;
+      color: var(--teal);
       font-weight: 600;
       display: flex;
       align-items: center;
@@ -88,7 +176,7 @@
     }
     .progress-wrap {
       flex: 1;
-      min-width: 180px;
+      min-width: 160px;
       height: 8px;
       background: #e2e8f0;
       border-radius: 99px;
@@ -102,323 +190,408 @@
     }
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
     }
     .kpi-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 15px 18px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 15px;
     }
-    .kpi-box .kpi-title { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
-    .kpi-box .kpi-val { font-size: 1.45rem; font-weight: 700; color: var(--primary); margin: 6px 0 2px; }
-    .kpi-box .kpi-sub { font-size: 0.8rem; color: #475569; }
-    .charts-grid {
+    .kpi-box .kpi-title { font-size: 0.78rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .kpi-box .kpi-val { font-size: 1.4rem; font-weight: 800; color: var(--primary); margin: 4px 0 2px; }
+    .kpi-box .kpi-sub { font-size: 0.78rem; color: #475569; }
+    .charts-2col {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(430px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
     }
-    .chart-box { position: relative; height: 300px; width: 100%; }
+    .chart-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #fff;
+    }
+    .chart-card h3 { margin: 0 0 8px; font-size: 0.94rem; color: var(--navy); }
+    .chart-box { position: relative; height: 285px; width: 100%; }
     .chart-box canvas { width: 100%; height: 100%; display: block; }
-    .beam-slider-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 8px;
-      font-size: 0.86rem;
-      font-weight: 600;
-    }
-    table.summary-table {
+    table.data-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       margin-top: 8px;
     }
-    table.summary-table th, table.summary-table td {
-      border: 1px solid var(--border);
-      padding: 8px 10px;
+    table.data-table th, table.data-table td {
+      border: 1px solid #e2e8f0;
+      padding: 7px 9px;
       text-align: center;
     }
-    table.summary-table th { background: #f1f5f9; color: #0f172a; }
-    footer { text-align: center; padding: 18px; color: var(--muted); font-size: 0.84rem; }
+    table.data-table th { background: #1e293b; color: #fff; font-weight: 600; }
+    table.data-table tr:nth-child(even) { background: #f8fafc; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .pill-blue { background: #dbeafe; color: #1e40af; }
+    .pill-green { background: #dcfce7; color: #166534; }
+    .pill-amber { background: #fef3c7; color: #92400e; }
   </style>
 </head>
 <body>
 
 <header>
-  <h1>Đề tài 6: AI Tối ưu Beamforming cho Hệ thống Massive MIMO 5G</h1>
-  <p>Mô phỏng tương tác DFT Codebook, kênh đa đường Saleh-Valenzuela và mạng học sâu (DNN) dự đoán chùm tia tối ưu</p>
+  <div>
+    <h1>Mô phỏng Tương tác: AI Tối ưu Beamforming cho Massive MIMO 5G</h1>
+    <p>Trực quan hóa không gian sóng 5G NR, DFT Codebook và 4 kịch bản đánh giá hiệu năng mạng học sâu (DNN)</p>
+  </div>
+  <div class="badge-5g">5G NR • 3GPP TS 38.211 • ULA d = λ/2</div>
 </header>
 
 <div class="container">
+  <!-- SÂN KHẤU TRỰC QUAN KHÔNG GIAN SÓNG 5G -->
   <div class="card">
-    <h2>1. Cấu hình tham số hệ thống & Mô hình AI</h2>
-    <div class="controls-grid">
-      <div class="control-group">
-        <label for="ntSelect">Số anten trạm gốc BS (Nt = M)</label>
-        <select id="ntSelect">
-          <option value="32">32 anten (32 beams)</option>
-          <option value="64" selected>64 anten (64 beams)</option>
-          <option value="128">128 anten (128 beams)</option>
-        </select>
-      </div>
-      <div class="control-group">
-        <label for="kSelect">Số người dùng đồng thời (K UE)</label>
-        <select id="kSelect">
-          <option value="2">2 UE</option>
-          <option value="4" selected>4 UE</option>
-          <option value="8">8 UE</option>
-        </select>
-      </div>
-      <div class="control-group">
-        <label for="lSelect">Số đường đa đường (L paths)</label>
-        <select id="lSelect">
-          <option value="1">1 (Chỉ có đường LOS)</option>
-          <option value="3" selected>3 (1 LOS + 2 NLOS)</option>
-          <option value="5">5 (1 LOS + 4 NLOS)</option>
-        </select>
-      </div>
-      <div class="control-group">
-        <label for="samplesSelect">Số mẫu huấn luyện AI</label>
-        <select id="samplesSelect">
-          <option value="1500">1.500 mẫu (Nhanh)</option>
-          <option value="3000" selected>3.000 mẫu (Cân bằng)</option>
-          <option value="5000">5.000 mẫu (Chính xác cao)</option>
-        </select>
-      </div>
-      <div class="control-group">
-        <label for="epochsSelect">Số vòng lặp huấn luyện (Epochs)</label>
-        <select id="epochsSelect">
-          <option value="25">25 Epochs</option>
-          <option value="40" selected>40 Epochs</option>
-          <option value="60">60 Epochs</option>
-        </select>
-      </div>
-      <div class="control-group">
-        <button id="runBtn" class="btn-run">Chạy Huấn luyện & Mô phỏng</button>
+    <div class="card-header">
+      <h2>Sân khấu Mô phỏng Không gian Sóng 5G & So sánh Quét Chùm tia Thời gian thực</h2>
+      <div class="btn-group">
+        <button id="btnSweepDemo" class="btn-amber">▶ Demo Quét Vét cạn vs. AI Khóa Beam</button>
+        <button id="btnMoveUE" class="btn-outline">🔄 Đổi vị trí ngẫu nhiên K UE</button>
+        <button id="btnToggleWalk" class="btn-outline">🚶 Bật/Tắt UE di chuyển</button>
       </div>
     </div>
-    <div class="status-bar">
-      <span id="statusText">Sẵn sàng. Nhấn "Chạy Huấn luyện & Mô phỏng" để bắt đầu.</span>
-      <div class="progress-wrap"><div id="progressFill" class="progress-fill"></div></div>
+    <div class="arena-wrap">
+      <div class="arena-canvas-box">
+        <canvas id="arenaCanvas"></canvas>
+      </div>
+      <div class="arena-panel">
+        <div>
+          <div style="font-weight:700; font-size:0.92rem; color:#0f172a; margin-bottom:6px;">
+            Trạng thái điều khiển chùm tia tại Trạm gốc (BS)
+          </div>
+          <div id="arenaTelemetry" style="font-size:0.84rem; line-height:1.55; color:#334155;">
+            • Trạm gốc <b>64 anten ULA</b> đang phục vụ <b>4 UE</b> trong môi trường đa đường <b>L = 3</b>.<br>
+            • Tia xanh lá: Đường truyền thẳng <b>LOS</b> | Tia cam đứt nét: Phản xạ <b>NLOS</b>.<br>
+            • Nhấn <b>"Demo Quét Vét cạn vs. AI Khóa Beam"</b> để quan sát tốc độ bắt chùm tia.
+          </div>
+        </div>
+        <div style="background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:10px 12px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700; margin-bottom:4px;">
+            <span style="color:#d97706;">Tìm kiếm vét cạn (Quét tuần tự M beams):</span>
+            <span id="sweepCounter" style="color:#d97706;">0 / 64 khe thời gian</span>
+          </div>
+          <div class="progress-wrap" style="margin-bottom:8px;">
+            <div id="sweepBar" class="progress-fill" style="background:#f59e0b; width:0%;"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700; margin-bottom:4px;">
+            <span style="color:#0f766e;">AI Beam Selection (DNN suy luận 1 bước):</span>
+            <span id="aiLockCounter" style="color:#0f766e;">1 / 1 bước (Giảm 64× overhead)</span>
+          </div>
+          <div class="progress-wrap">
+            <div id="aiLockBar" class="progress-fill" style="background:#10b981; width:100%;"></div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- 4 CHỈ SỐ KPI ĐẦY ĐỦ SINR, SUM-RATE, ACCURACY, OVERHEAD -->
-  <div class="kpi-grid">
-    <div class="kpi-box">
-      <div class="kpi-title">Độ chính xác AI (Beam Selection)</div>
-      <div class="kpi-val" id="kpiTop1">-- %</div>
-      <div class="kpi-sub" id="kpiTop3Sub">Top-1: -- % | Top-3: -- %</div>
-    </div>
-    <div class="kpi-box">
-      <div class="kpi-title">SINR trung bình (tại SNR = 10 dB)</div>
-      <div class="kpi-val" id="kpiSinr">-- dB</div>
-      <div class="kpi-sub" id="kpiSinrSub">AI: -- dB vs Vét cạn: -- dB</div>
-    </div>
-    <div class="kpi-box">
-      <div class="kpi-title">Hiệu suất Sum-rate (tại SNR = 10 dB)</div>
-      <div class="kpi-val" id="kpiRateRatio">-- %</div>
-      <div class="kpi-sub" id="kpiRateSub">AI: -- vs Vét cạn: -- bps/Hz</div>
-    </div>
-    <div class="kpi-box">
-      <div class="kpi-title">Giảm chi phí quét chùm tia (Overhead)</div>
-      <div class="kpi-val" id="kpiOverhead">Giảm 64x</div>
-      <div class="kpi-sub" id="kpiOverheadSub">AI: 1 lần quét vs Vét cạn: 64 beams</div>
-    </div>
+  <!-- THANH CHUYỂN ĐỔI 4 TRƯỜNG HỢP MÔ PHỎNG -->
+  <div class="tabs-bar">
+    <button class="tab-btn active" data-tab="case1">Trường hợp 1: Đồ thị bức xạ DFT Codebook</button>
+    <button class="tab-btn" data-tab="case2">Trường hợp 2: Kịch bản chuẩn theo SNR (64 anten)</button>
+    <button class="tab-btn" data-tab="case3">Trường hợp 3: Quy mô Anten (32 / 64 / 128)</button>
+    <button class="tab-btn" data-tab="case4">Trường hợp 4: Mật độ K UE & Đa đường L</button>
   </div>
 
-  <!-- 4 ĐỒ THỊ ĐẦY ĐỦ -->
-  <div class="charts-grid">
+  <!-- ========================================================= -->
+  <!-- TAB 1: TRƯỜNG HỢP 1 - BEAM PATTERN (DESCARTES & POLAR)    -->
+  <!-- ========================================================= -->
+  <div id="case1" class="tab-pane active">
     <div class="card">
-      <h2>2. Đồ thị bức xạ DFT Codebook (Beam Pattern)</h2>
-      <div class="beam-slider-row">
-        <span>Chọn chỉ số chùm tia (Beam Index):</span>
-        <input type="range" id="beamSlider" min="0" max="63" value="8" style="flex:1" />
-        <span id="beamIdxLabel" style="min-width:48px; color:#1d4ed8;">#8</span>
+      <div class="card-header">
+        <h2>Trường hợp 1: Khảo sát Đồ thị bức xạ chùm tia (Beam Pattern) của DFT Codebook</h2>
+        <div class="btn-group">
+          <button id="btnAutoBeam" class="btn-primary">▶ Quét chùm tia tự động</button>
+          <button id="btnCompareNtBeam" class="btn-teal">📊 So sánh chồng phổ 32 vs 64 vs 128 anten</button>
+        </div>
       </div>
-      <div class="chart-box"><canvas id="beamChart"></canvas></div>
-    </div>
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="c1Nt">Số anten trạm gốc (Nt = M)</label>
+          <select id="c1Nt">
+            <option value="32">32 anten (HPBW = 3.17°)</option>
+            <option value="64" selected>64 anten (HPBW = 1.58°)</option>
+            <option value="128">128 anten (HPBW = 0.79°)</option>
+          </select>
+        </div>
+        <div class="control-group" style="grid-column: span 2;">
+          <label for="c1Slider">Chọn chỉ số chùm tia (Beam Index): <span id="c1BeamVal" style="color:#1d4ed8;">#8 (Góc hướng ≈ +14.5°)</span></label>
+          <input type="range" id="c1Slider" min="0" max="63" value="8" />
+        </div>
+      </div>
 
-    <div class="card">
-      <h2>3. Quá trình hội tụ mô hình AI (Loss & Accuracy)</h2>
-      <div class="chart-box"><canvas id="trainChart"></canvas></div>
-    </div>
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-title">Độ rộng búp sóng (-3 dB HPBW)</div>
+          <div class="kpi-val" id="c1Hpbw">1.58°</div>
+          <div class="kpi-sub">Tỷ lệ nghịch với số phần tử anten Nt</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-title">Góc điểm không đầu tiên (First Null)</div>
+          <div class="kpi-val" id="c1Null">± 1.79°</div>
+          <div class="kpi-sub">Vùng triệt tiêu nhiễu lân cận</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-title">Mức búp sóng phụ thứ nhất (SLL)</div>
+          <div class="kpi-val" id="c1Sll">-13.25 dB</div>
+          <div class="kpi-sub">Đặc tính hàm sinc mảng ULA đều</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-title">Độ lợi mảng (Array Gain)</div>
+          <div class="kpi-val" id="c1Gain">+18.06 dBi</div>
+          <div class="kpi-sub">10·log10(Nt) so với anten đơn hướng</div>
+        </div>
+      </div>
 
-    <div class="card">
-      <h2>4. So sánh SINR trung bình (dB): AI vs. Vét cạn</h2>
-      <div class="chart-box"><canvas id="sinrChart"></canvas></div>
-    </div>
-
-    <div class="card">
-      <h2>5. So sánh Sum-rate (bps/Hz): AI vs. Vét cạn</h2>
-      <div class="chart-box"><canvas id="rateChart"></canvas></div>
+      <div class="charts-2col">
+        <div class="chart-card">
+          <h3>Đồ thị bức xạ tọa độ Descartes (dB theo góc phương vị)</h3>
+          <div class="chart-box"><canvas id="c1CartChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Đồ thị bức xạ tọa độ cực (Polar Radiation Pattern)</h3>
+          <div class="chart-box"><canvas id="c1PolarChart"></canvas></div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- BẢNG SỐ LIỆU CHI TIẾT CẢ SINR VÀ SUM-RATE -->
-  <div class="card">
-    <h2>6. Bảng tổng hợp kết quả định lượng SINR và Sum-rate theo SNR</h2>
-    <table class="summary-table">
-      <thead>
-        <tr>
-          <th>SNR (dB)</th>
-          <th>Vét cạn - SINR (dB)</th>
-          <th>AI (DNN) - SINR (dB)</th>
-          <th>Vét cạn - Sum-rate (bps/Hz)</th>
-          <th>AI (DNN) - Sum-rate (bps/Hz)</th>
-          <th>Ngẫu nhiên - Sum-rate (bps/Hz)</th>
-          <th>Hiệu suất AI / Vét cạn (%)</th>
-        </tr>
-      </thead>
-      <tbody id="resultTableBody">
-        <tr><td colspan="7" style="color:#64748b;">Chưa có dữ liệu mô phỏng</td></tr>
-      </tbody>
-    </table>
+  <!-- ========================================================= -->
+  <!-- TAB 2: TRƯỜNG HỢP 2 - KỊCH BẢN CHUẨN THEO DẢI SNR         -->
+  <!-- ========================================================= -->
+  <div id="case2" class="tab-pane">
+    <div class="card">
+      <div class="card-header">
+        <h2>Trường hợp 2: Huấn luyện AI (DNN) & So sánh hiệu năng theo dải SNR</h2>
+        <div class="btn-group">
+          <button id="btnRunCase2" class="btn-primary">▶ Chạy Huấn luyện & Đánh giá SNR</button>
+          <button id="btnTestSingleUE" class="btn-teal" disabled>🎯 Thử suy luận 1 UE ngẫu nhiên (Top-5 Beam)</button>
+        </div>
+      </div>
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="c2Nt">Số anten BS (Nt = M)</label>
+          <select id="c2Nt">
+            <option value="32">32 anten</option>
+            <option value="64" selected>64 anten (Chuẩn)</option>
+            <option value="128">128 anten</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="c2K">Số người dùng (K UE)</label>
+          <select id="c2K">
+            <option value="2">2 UE</option>
+            <option value="4" selected>4 UE (Chuẩn)</option>
+            <option value="8">8 UE</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="c2L">Số đường đa đường (L)</label>
+          <select id="c2L">
+            <option value="1">1 (LOS thuần túy)</option>
+            <option value="3" selected>3 (1 LOS + 2 NLOS)</option>
+            <option value="5">5 (Đa đường mạnh)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="c2Epochs">Số vòng lặp (Epochs)</label>
+          <select id="c2Epochs">
+            <option value="25">25 Epochs</option>
+            <option value="40" selected>40 Epochs</option>
+          </select>
+        </div>
+      </div>
+      <div class="status-bar" style="margin-bottom:14px;">
+        <span id="c2Status">Sẵn sàng. Nhấn "Chạy Huấn luyện & Đánh giá SNR" để bắt đầu.</span>
+        <div class="progress-wrap"><div id="c2Prog" class="progress-fill"></div></div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-title">Độ chính xác AI (Beam Accuracy)</div>
+          <div class="kpi-val" id="c2KpiAcc">-- %</div>
+          <div class="kpi-sub" id="c2KpiAccSub">Top-1: -- % | Top-3: -- %</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-title">SINR trung bình (SNR = 10 dB)</div>
+          <div class="kpi-val" id="c2KpiSinr">-- dB</div>
+          <div class="kpi-sub" id="c2KpiSinrSub">AI: -- dB vs Vét cạn: -- dB</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-title">Hiệu suất Sum-rate (SNR = 10 dB)</div>
+          <div class="kpi-val" id="c2KpiRate">-- %</div>
+          <div class="kpi-sub" id="c2KpiRateSub">AI: -- vs Vét cạn: -- bps/Hz</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-title">Giảm chi phí quét chùm tia</div>
+          <div class="kpi-val" id="c2KpiOvh">Giảm 64×</div>
+          <div class="kpi-sub" id="c2KpiOvhSub">Tiết kiệm 98.44% khe thời gian</div>
+        </div>
+      </div>
+
+      <div class="charts-2col">
+        <div class="chart-card">
+          <h3>Quá trình hội tụ của mô hình AI (Loss & Top-1 Accuracy)</h3>
+          <div class="chart-box"><canvas id="c2TrainChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Phân phối xác suất Top-5 Beam dự đoán bởi AI cho 1 UE</h3>
+          <div class="chart-box"><canvas id="c2ProbChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>So sánh SINR trung bình (dB): AI (DNN) vs. Tìm kiếm vét cạn</h3>
+          <div class="chart-box"><canvas id="c2SinrChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>So sánh Tổng tốc độ dữ liệu Sum-rate (bps/Hz) theo SNR</h3>
+          <div class="chart-box"><canvas id="c2RateChart"></canvas></div>
+        </div>
+      </div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>SNR (dB)</th>
+            <th>Vét cạn – SINR (dB)</th>
+            <th>AI (DNN) – SINR (dB)</th>
+            <th>Vét cạn – Sum-rate (bps/Hz)</th>
+            <th>AI (DNN) – Sum-rate (bps/Hz)</th>
+            <th>Ngẫu nhiên (bps/Hz)</th>
+            <th>Hiệu suất AI / Vét cạn (%)</th>
+          </tr>
+        </thead>
+        <tbody id="c2Tbody">
+          <tr><td colspan="7" style="color:#64748b;">Nhấn nút chạy mô phỏng phía trên để xuất bảng số liệu</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TAB 3: TRƯỜNG HỢP 3 - QUY MÔ SỐ ANTEN BS (32, 64, 128)    -->
+  <!-- ========================================================= -->
+  <div id="case3" class="tab-pane">
+    <div class="card">
+      <div class="card-header">
+        <h2>Trường hợp 3: Khảo sát mở rộng quy mô số anten BS (32, 64, 128 anten)</h2>
+        <button id="btnRunCase3" class="btn-primary">▶ Chạy So sánh tự động 32 vs. 64 vs. 128 anten</button>
+      </div>
+      <div class="status-bar" style="margin-bottom:14px;">
+        <span id="c3Status">Nhấn nút để huấn luyện và đối chiếu tự động cả 3 cấu hình anten (K = 4 UE, L = 3).</span>
+        <div class="progress-wrap"><div id="c3Prog" class="progress-fill"></div></div>
+      </div>
+      <div class="charts-2col">
+        <div class="chart-card">
+          <h3>So sánh Sum-rate (bps/Hz) theo SNR qua 3 quy mô anten (32, 64, 128)</h3>
+          <div class="chart-box"><canvas id="c3LineChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Độ chính xác chọn beam & Hiệu suất Sum-rate tại SNR = 10 dB</h3>
+          <div class="chart-box"><canvas id="c3BarChart"></canvas></div>
+        </div>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Quy mô anten (Nt = M)</th>
+            <th>Top-1 Acc (%)</th>
+            <th>Top-3 Acc (%)</th>
+            <th>Vét cạn – SINR (dB)</th>
+            <th>AI – SINR (dB)</th>
+            <th>Vét cạn – Sum-rate</th>
+            <th>AI – Sum-rate</th>
+            <th>Hiệu suất AI (%)</th>
+            <th>Giảm Overhead</th>
+          </tr>
+        </thead>
+        <tbody id="c3Tbody">
+          <tr><td colspan="9" style="color:#64748b;">Nhấn nút chạy để xuất bảng đối chiếu 32 / 64 / 128 anten</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TAB 4: TRƯỜNG HỢP 4 - MẬT ĐỘ K UE & ĐA ĐƯỜNG L PATHS      -->
+  <!-- ========================================================= -->
+  <div id="case4" class="tab-pane">
+    <div class="card">
+      <div class="card-header">
+        <h2>Trường hợp 4: Khảo sát mật độ người dùng (K = 2, 4, 8 UE) & Đa đường (L = 1, 3, 5)</h2>
+        <button id="btnRunCase4" class="btn-primary">▶ Chạy Khảo sát Multi-UE & Đa đường</button>
+      </div>
+      <div class="status-bar" style="margin-bottom:14px;">
+        <span id="c4Status">Nhấn nút để khảo sát ảnh hưởng của nhiễu đồng kênh K UE và môi trường tán xạ L paths (Nt = 64, SNR = 10 dB).</span>
+        <div class="progress-wrap"><div id="c4Prog" class="progress-fill"></div></div>
+      </div>
+      <div class="charts-2col">
+        <div class="chart-card">
+          <h3>Ảnh hưởng của mật độ người dùng đồng thời (K = 2, 4, 8 UE)</h3>
+          <div class="chart-box"><canvas id="c4UeChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Ảnh hưởng của số đường đa đường (L = 1, 3, 5 paths)</h3>
+          <div class="chart-box"><canvas id="c4PathChart"></canvas></div>
+        </div>
+      </div>
+      <div class="charts-2col" style="margin-bottom:0;">
+        <div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Số UE (K)</th>
+                <th>Vét cạn SINR</th>
+                <th>AI SINR</th>
+                <th>Vét cạn Rate</th>
+                <th>AI Rate</th>
+                <th>Hiệu suất (%)</th>
+              </tr>
+            </thead>
+            <tbody id="c4UeTbody">
+              <tr><td colspan="6" style="color:#64748b;">Chưa chạy khảo sát K UE</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Số đường (L)</th>
+                <th>Top-1 Acc</th>
+                <th>Top-3 Acc</th>
+                <th>Vét cạn Rate</th>
+                <th>AI Rate</th>
+                <th>Hiệu suất (%)</th>
+              </tr>
+            </thead>
+            <tbody id="c4PathTbody">
+              <tr><td colspan="6" style="color:#64748b;">Chưa chạy khảo sát L paths</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
-<footer>
-  Mô phỏng kỹ thuật Thông tin di động 5G — Massive MIMO & AI Beamforming
-</footer>
-
 <script>
-// =========================================================
-// BỘ VẼ BIỂU ĐỒ HTML5 CANVAS
-// =========================================================
-function drawLineChart(canvasId, cfg) {
-  const canvas = document.getElementById(canvasId);
-  if (!canvas) return;
-  const parent = canvas.parentElement;
-  const width = Math.max(parent.clientWidth || 420, 300);
-  const height = Math.max(parent.clientHeight || 290, 240);
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = width * dpr;
-  canvas.height = height * dpr;
-
-  const ctx = canvas.getContext("2d");
-  ctx.scale(dpr, dpr);
-  ctx.clearRect(0, 0, width, height);
-
-  const hasRightAxis = cfg.datasets.some(d => d.axis === "right");
-  const pad = { top: 36, right: hasRightAxis ? 54 : 20, bottom: 44, left: 54 };
-  const plotW = width - pad.left - pad.right;
-  const plotH = height - pad.top - pad.bottom;
-
-  ctx.strokeStyle = "#e2e8f0";
-  ctx.lineWidth = 1;
-  const yTicks = 5;
-  for (let i = 0; i <= yTicks; i++) {
-    const y = pad.top + (plotH * i) / yTicks;
-    ctx.beginPath();
-    ctx.moveTo(pad.left, y);
-    ctx.lineTo(pad.left + plotW, y);
-    ctx.stroke();
-
-    const valLeft = cfg.yMax - ((cfg.yMax - cfg.yMin) * i) / yTicks;
-    ctx.fillStyle = "#475569";
-    ctx.font = "11px Segoe UI, sans-serif";
-    ctx.textAlign = "right";
-    ctx.textBaseline = "middle";
-    ctx.fillText(valLeft.toFixed(cfg.yDecimals ?? 1), pad.left - 7, y);
-
-    if (hasRightAxis) {
-      const valRight = cfg.y2Max - ((cfg.y2Max - cfg.y2Min) * i) / yTicks;
-      ctx.fillStyle = "#059669";
-      ctx.textAlign = "left";
-      ctx.fillText(valRight.toFixed(0) + "%", pad.left + plotW + 7, y);
-    }
-  }
-
-  const nPts = cfg.labels.length;
-  const stepX = Math.max(1, Math.floor(nPts / 6));
-  ctx.fillStyle = "#475569";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "top";
-  for (let i = 0; i < nPts; i += stepX) {
-    const x = pad.left + (nPts > 1 ? (plotW * i) / (nPts - 1) : plotW / 2);
-    ctx.fillText(String(cfg.labels[i]), x, pad.top + plotH + 7);
-  }
-
-  ctx.fillStyle = "#0f172a";
-  ctx.font = "bold 11.5px Segoe UI, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText(cfg.xTitle || "", pad.left + plotW / 2, height - 15);
-
-  ctx.save();
-  ctx.translate(14, pad.top + plotH / 2);
-  ctx.rotate(-Math.PI / 2);
-  ctx.fillText(cfg.yTitle || "", 0, 0);
-  ctx.restore();
-
-  if (hasRightAxis && cfg.y2Title) {
-    ctx.save();
-    ctx.fillStyle = "#059669";
-    ctx.translate(width - 12, pad.top + plotH / 2);
-    ctx.rotate(Math.PI / 2);
-    ctx.fillText(cfg.y2Title, 0, 0);
-    ctx.restore();
-  }
-
-  cfg.datasets.forEach(ds => {
-    const minV = ds.axis === "right" ? cfg.y2Min : cfg.yMin;
-    const maxV = ds.axis === "right" ? cfg.y2Max : cfg.yMax;
-    ctx.save();
-    ctx.strokeStyle = ds.color;
-    ctx.lineWidth = ds.width || 2;
-    if (ds.dash) ctx.setLineDash(ds.dash);
-
-    ctx.beginPath();
-    ds.data.forEach((v, idx) => {
-      const x = pad.left + (nPts > 1 ? (plotW * idx) / (nPts - 1) : plotW / 2);
-      const clamped = Math.max(minV, Math.min(maxV, v));
-      const y = pad.top + plotH - ((clamped - minV) / Math.max(maxV - minV, 1e-6)) * plotH;
-      if (idx === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.stroke();
-
-    if (ds.fill) {
-      ctx.lineTo(pad.left + plotW, pad.top + plotH);
-      ctx.lineTo(pad.left, pad.top + plotH);
-      ctx.closePath();
-      ctx.fillStyle = ds.fill;
-      ctx.fill();
-    }
-
-    if (ds.points) {
-      ctx.setLineDash([]);
-      ctx.fillStyle = ds.color;
-      ds.data.forEach((v, idx) => {
-        const x = pad.left + (nPts > 1 ? (plotW * idx) / (nPts - 1) : plotW / 2);
-        const clamped = Math.max(minV, Math.min(maxV, v));
-        const y = pad.top + plotH - ((clamped - minV) / Math.max(maxV - minV, 1e-6)) * plotH;
-        ctx.beginPath();
-        ctx.arc(x, y, 3.2, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    }
-    ctx.restore();
-  });
-
-  let legX = pad.left;
-  ctx.font = "11px Segoe UI, sans-serif";
-  ctx.textAlign = "left";
-  ctx.textBaseline = "middle";
-  cfg.datasets.forEach(ds => {
-    ctx.fillStyle = ds.color;
-    ctx.fillRect(legX, 13, 14, 3);
-    ctx.fillStyle = "#1e293b";
-    ctx.fillText(ds.label, legX + 18, 14);
-    legX += ctx.measureText(ds.label).width + 32;
-  });
-}
-
-// =========================================================
-// TOÁN HỌC MẢNG ANTEN, DFT CODEBOOK & KÊNH ĐA ĐƯỜNG
-// =========================================================
+// ============================================================================
+// 1. TOÁN HỌC MẢNG ANTEN ULA, DFT CODEBOOK, KÊNH ĐA ĐƯỜNG & MẠNG DNN
+// ============================================================================
 function randn() {
   let u = 0, v = 0;
   while (u === 0) u = Math.random();
@@ -465,22 +638,24 @@ function beamGain(w, h) {
   return dotRe * dotRe + dotIm * dotIm;
 }
 
-function generateChannel(Nt, L) {
+function generateChannel(Nt, L, fixedMainTheta = null) {
   const re = new Float64Array(Nt);
   const im = new Float64Array(Nt);
   const normFactor = Math.sqrt(Nt / L);
+  const angles = [];
   for (let l = 0; l < L; l++) {
     const weight = (l === 0) ? 2.8 : 1.0;
     const aRe = (randn() / Math.SQRT2) * weight;
     const aIm = (randn() / Math.SQRT2) * weight;
-    const theta = (Math.random() - 0.5) * Math.PI;
+    const theta = (l === 0 && fixedMainTheta !== null) ? fixedMainTheta : (Math.random() - 0.5) * Math.PI * 0.88;
+    angles.push(theta);
     const sv = steeringVector(Nt, theta);
     for (let n = 0; n < Nt; n++) {
       re[n] += normFactor * (aRe * sv.re[n] - aIm * sv.im[n]);
       im[n] += normFactor * (aRe * sv.im[n] + aIm * sv.re[n]);
     }
   }
-  return { re, im };
+  return { re, im, angles };
 }
 
 function extractFeatures(hEst, Nt) {
@@ -502,48 +677,40 @@ function extractFeatures(hEst, Nt) {
 }
 
 function exhaustiveSearch(W, h) {
-  let bestIdx = 0;
-  let bestGain = -1.0;
+  let bestIdx = 0, bestGain = -1.0;
   for (let m = 0; m < W.length; m++) {
     const g = beamGain(W[m], h);
-    if (g > bestGain) {
-      bestGain = g;
-      bestIdx = m;
-    }
+    if (g > bestGain) { bestGain = g; bestIdx = m; }
   }
   return bestIdx;
 }
 
-// =========================================================
-// MẠNG NƠ-RON SÂU (DNN) & BỘ TỐI ƯU ADAM
-// =========================================================
+function beamIdxToAngleRad(m, M) {
+  let normFreq = (2.0 * m) / M;
+  if (normFreq > 1.0) normFreq -= 2.0;
+  return Math.asin(Math.max(-1, Math.min(1, normFreq)));
+}
+
 class BeamDNN {
   constructor(inDim, outDim) {
-    this.inDim = inDim;
-    this.h1 = 128;
-    this.h2 = 128;
-    this.outDim = outDim;
-
+    this.inDim = inDim; this.h1 = 128; this.h2 = 128; this.outDim = outDim;
     this.W1 = this.initMat(inDim, this.h1, Math.sqrt(2.0 / inDim));
     this.b1 = new Float32Array(this.h1);
     this.W2 = this.initMat(this.h1, this.h2, Math.sqrt(2.0 / this.h1));
     this.b2 = new Float32Array(this.h2);
     this.W3 = this.initMat(this.h2, outDim, Math.sqrt(2.0 / this.h2));
     this.b3 = new Float32Array(outDim);
-
     this.params = [this.W1, this.b1, this.W2, this.b2, this.W3, this.b3];
     this.m = this.params.map(p => new Float32Array(p.length));
     this.v = this.params.map(p => new Float32Array(p.length));
     this.t = 0;
   }
-
   initMat(rows, cols, scale) {
     const arr = new Float32Array(rows * cols);
     for (let i = 0; i < arr.length; i++) arr[i] = randn() * scale;
     return arr;
   }
-
-  predictLogits(x) {
+  predictProbs(x) {
     const a1 = new Float32Array(this.h1);
     for (let j = 0; j < this.h1; j++) {
       let s = this.b1[j];
@@ -557,53 +724,49 @@ class BeamDNN {
       a2[j] = s > 0 ? s : 0;
     }
     const logits = new Float32Array(this.outDim);
+    let maxL = -Infinity;
     for (let j = 0; j < this.outDim; j++) {
       let s = this.b3[j];
       for (let i = 0; i < this.h2; i++) s += a2[i] * this.W3[i * this.outDim + j];
       logits[j] = s;
+      if (s > maxL) maxL = s;
     }
-    return logits;
+    const probs = new Float32Array(this.outDim);
+    let sumExp = 0;
+    for (let j = 0; j < this.outDim; j++) {
+      probs[j] = Math.exp(logits[j] - maxL);
+      sumExp += probs[j];
+    }
+    for (let j = 0; j < this.outDim; j++) probs[j] /= sumExp;
+    return probs;
   }
-
   predictTopK(x, k = 3) {
-    const logits = this.predictLogits(x);
+    const probs = this.predictProbs(x);
     const indices = Array.from({ length: this.outDim }, (_, i) => i);
-    indices.sort((a, b) => logits[b] - logits[a]);
-    return indices.slice(0, k);
+    indices.sort((a, b) => probs[b] - probs[a]);
+    return { indices: indices.slice(0, k), probs };
   }
-
   trainBatch(batchX, batchY, lr = 0.004) {
     const B = batchX.length;
-    const gW1 = new Float32Array(this.W1.length);
-    const gb1 = new Float32Array(this.b1.length);
-    const gW2 = new Float32Array(this.W2.length);
-    const gb2 = new Float32Array(this.b2.length);
-    const gW3 = new Float32Array(this.W3.length);
-    const gb3 = new Float32Array(this.b3.length);
-
+    const gW1 = new Float32Array(this.W1.length), gb1 = new Float32Array(this.b1.length);
+    const gW2 = new Float32Array(this.W2.length), gb2 = new Float32Array(this.b2.length);
+    const gW3 = new Float32Array(this.W3.length), gb3 = new Float32Array(this.b3.length);
     let batchLoss = 0.0;
-    const z1 = new Float32Array(this.h1);
-    const a1 = new Float32Array(this.h1);
-    const z2 = new Float32Array(this.h2);
-    const a2 = new Float32Array(this.h2);
-    const logits = new Float32Array(this.outDim);
-    const probs = new Float32Array(this.outDim);
+    const z1 = new Float32Array(this.h1), a1 = new Float32Array(this.h1);
+    const z2 = new Float32Array(this.h2), a2 = new Float32Array(this.h2);
+    const logits = new Float32Array(this.outDim), probs = new Float32Array(this.outDim);
 
     for (let b = 0; b < B; b++) {
-      const x = batchX[b];
-      const y = batchY[b];
-
+      const x = batchX[b], y = batchY[b];
       for (let j = 0; j < this.h1; j++) {
         let s = this.b1[j];
         for (let i = 0; i < this.inDim; i++) s += x[i] * this.W1[i * this.h1 + j];
-        z1[j] = s;
-        a1[j] = s > 0 ? s : 0;
+        z1[j] = s; a1[j] = s > 0 ? s : 0;
       }
       for (let j = 0; j < this.h2; j++) {
         let s = this.b2[j];
         for (let i = 0; i < this.h1; i++) s += a1[i] * this.W2[i * this.h2 + j];
-        z2[j] = s;
-        a2[j] = s > 0 ? s : 0;
+        z2[j] = s; a2[j] = s > 0 ? s : 0;
       }
       let maxL = -Infinity;
       for (let j = 0; j < this.outDim; j++) {
@@ -612,11 +775,8 @@ class BeamDNN {
         logits[j] = s;
         if (s > maxL) maxL = s;
       }
-      let sumExp = 0.0;
-      for (let j = 0; j < this.outDim; j++) {
-        probs[j] = Math.exp(logits[j] - maxL);
-        sumExp += probs[j];
-      }
+      let sumExp = 0;
+      for (let j = 0; j < this.outDim; j++) { probs[j] = Math.exp(logits[j] - maxL); sumExp += probs[j]; }
       for (let j = 0; j < this.outDim; j++) probs[j] /= sumExp;
       batchLoss -= Math.log(Math.max(probs[y], 1e-9));
 
@@ -630,326 +790,960 @@ class BeamDNN {
           da2[i] += dl * this.W3[i * this.outDim + j];
         }
       }
-
       const da1 = new Float32Array(this.h1);
       for (let j = 0; j < this.h2; j++) {
         if (z2[j] <= 0) continue;
-        const dz = da2[j];
-        gb2[j] += dz;
-        for (let i = 0; i < this.h1; i++) {
-          gW2[i * this.h2 + j] += a1[i] * dz;
-          da1[i] += dz * this.W2[i * this.h2 + j];
-        }
+        const dz = da2[j]; gb2[j] += dz;
+        for (let i = 0; i < this.h1; i++) { gW2[i * this.h2 + j] += a1[i] * dz; da1[i] += dz * this.W2[i * this.h2 + j]; }
       }
-
       for (let j = 0; j < this.h1; j++) {
         if (z1[j] <= 0) continue;
-        const dz = da1[j];
-        gb1[j] += dz;
-        for (let i = 0; i < this.inDim; i++) {
-          gW1[i * this.h1 + j] += x[i] * dz;
-        }
+        const dz = da1[j]; gb1[j] += dz;
+        for (let i = 0; i < this.inDim; i++) gW1[i * this.h1 + j] += x[i] * dz;
       }
     }
-
     this.t += 1;
     const grads = [gW1, gb1, gW2, gb2, gW3, gb3];
-    const b1Pow = 1.0 - Math.pow(0.9, this.t);
-    const b2Pow = 1.0 - Math.pow(0.999, this.t);
+    const b1Pow = 1.0 - Math.pow(0.9, this.t), b2Pow = 1.0 - Math.pow(0.999, this.t);
     for (let k = 0; k < this.params.length; k++) {
-      const p = this.params[k];
-      const g = grads[k];
-      const m = this.m[k];
-      const v = this.v[k];
+      const p = this.params[k], g = grads[k], m = this.m[k], v = this.v[k];
       for (let i = 0; i < p.length; i++) {
         m[i] = 0.9 * m[i] + 0.1 * g[i];
         v[i] = 0.999 * v[i] + 0.001 * g[i] * g[i];
-        const mHat = m[i] / b1Pow;
-        const vHat = v[i] / b2Pow;
-        p[i] -= lr * mHat / (Math.sqrt(vHat) + 1e-8);
+        p[i] -= lr * (m[i] / b1Pow) / (Math.sqrt(v[i] / b2Pow) + 1e-8);
       }
     }
     return batchLoss / B;
   }
 }
 
-// =========================================================
-// QUẢN LÝ BIỂU ĐỒ & CHẠY MÔ PHỎNG
-// =========================================================
-let currentW = null;
-
-function renderBeamPattern(Nt, beamIdx) {
-  if (!currentW || currentW.length !== Nt) currentW = createDFTCodebook(Nt, Nt);
-  const anglesDeg = [];
-  const gainsDb = [];
-  for (let deg = -90; deg <= 90; deg += 1) {
-    anglesDeg.push(deg + "°");
-    const sv = steeringVector(Nt, (deg * Math.PI) / 180.0);
-    const g = beamGain(currentW[beamIdx], sv);
-    gainsDb.push(10 * Math.log10(Math.max(g, 1e-5)));
-  }
-
-  drawLineChart("beamChart", {
-    labels: anglesDeg,
-    xTitle: "Góc phương vị (độ)",
-    yTitle: "Độ lợi (dB)",
-    yMin: -35,
-    yMax: 2,
-    yDecimals: 0,
-    datasets: [{
-      label: `Độ lợi búp sóng Beam #${beamIdx} (dB)`,
-      data: gainsDb,
-      color: "#1d4ed8",
-      fill: "rgba(29, 78, 216, 0.12)",
-      width: 2
-    }]
-  });
-}
-
 function computeMultiUEMetrics(H_K, W, beams, snrDb, K) {
   const P_k = Math.pow(10, snrDb / 10.0) / K;
-  let sumRate = 0.0;
-  let sumSinrDb = 0.0;
+  let sumRate = 0.0, sumSinrDb = 0.0;
   for (let k = 0; k < K; k++) {
     const sig = P_k * beamGain(W[beams[k]], H_K[k]);
     let interf = 0.0;
-    for (let j = 0; j < K; j++) {
-      if (j !== k) interf += P_k * beamGain(W[beams[j]], H_K[k]);
-    }
-    const sinrLinear = sig / (interf + 1.0);
-    sumSinrDb += 10.0 * Math.log10(Math.max(sinrLinear, 1e-6));
-    sumRate += Math.log2(1.0 + sinrLinear);
+    for (let j = 0; j < K; j++) if (j !== k) interf += P_k * beamGain(W[beams[j]], H_K[k]);
+    const sinrLin = sig / (interf + 1.0);
+    sumSinrDb += 10.0 * Math.log10(Math.max(sinrLin, 1e-6));
+    sumRate += Math.log2(1.0 + sinrLin);
   }
   return { sumRate, avgSinrDb: sumSinrDb / K };
 }
 
-async function runSimulation() {
-  const btn = document.getElementById("runBtn");
-  const status = document.getElementById("statusText");
-  const prog = document.getElementById("progressFill");
+// ============================================================================
+// 2. BỘ VẼ BIỂU ĐỒ ĐA NĂNG (LINE, BAR, POLAR) HTML5 CANVAS
+// ============================================================================
+function setupCanvas(canvasId, defW = 420, defH = 280) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return null;
+  const p = canvas.parentElement;
+  const w = Math.max(p ? p.clientWidth : defW, 260);
+  const h = Math.max(p ? p.clientHeight : defH, 220);
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
 
-  try {
-    btn.disabled = true;
-    const Nt = parseInt(document.getElementById("ntSelect").value);
-    const M = Nt;
-    const K = parseInt(document.getElementById("kSelect").value);
-    const L = parseInt(document.getElementById("lSelect").value);
-    const numSamples = parseInt(document.getElementById("samplesSelect").value);
-    const epochs = parseInt(document.getElementById("epochsSelect").value);
+function drawLineChart(canvasId, cfg) {
+  const c = setupCanvas(canvasId);
+  if (!c) return;
+  const { ctx, w, h } = c;
+  const hasRight = cfg.datasets.some(d => d.axis === "right");
+  const pad = { top: 38, right: hasRight ? 52 : 18, bottom: 42, left: 52 };
+  const plotW = w - pad.left - pad.right;
+  const plotH = h - pad.top - pad.bottom;
 
-    const slider = document.getElementById("beamSlider");
-    slider.max = M - 1;
-    if (parseInt(slider.value) >= M) slider.value = Math.floor(M / 4);
-    document.getElementById("beamIdxLabel").textContent = `#${slider.value}`;
-    currentW = createDFTCodebook(Nt, M);
-    renderBeamPattern(Nt, parseInt(slider.value));
-
-    document.getElementById("kpiOverhead").textContent = `Giảm ${M}x`;
-    document.getElementById("kpiOverheadSub").textContent = `AI: 1 lần suy luận vs Vét cạn: ${M} beams`;
-
-    status.textContent = `Đang sinh ${numSamples} mẫu kênh CSI & nhãn tìm kiếm vét cạn...`;
-    prog.style.width = "8%";
-    await new Promise(r => setTimeout(r, 20));
-
-    const nTrain = Math.floor(numSamples * 0.8);
-    const nTest = numSamples - nTrain;
-    const X_tr = [], y_tr = [], X_te = [], y_te = [];
-
-    for (let i = 0; i < numSamples; i++) {
-      const h = generateChannel(Nt, L);
-      const bestBeam = exhaustiveSearch(currentW, h);
-      const snrDb = Math.random() * 22.0 - 2.0;
-      const nStd = Math.sqrt(Math.pow(10, -snrDb / 10.0) / 2.0);
-      const hEst = { re: new Float64Array(Nt), im: new Float64Array(Nt) };
-      for (let n = 0; n < Nt; n++) {
-        hEst.re[n] = h.re[n] + nStd * randn();
-        hEst.im[n] = h.im[n] + nStd * randn();
-      }
-      const feat = extractFeatures(hEst, Nt);
-      if (i < nTrain) { X_tr.push(feat); y_tr.push(bestBeam); }
-      else { X_te.push(feat); y_te.push(bestBeam); }
+  ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1;
+  const yTicks = 5;
+  for (let i = 0; i <= yTicks; i++) {
+    const y = pad.top + (plotH * i) / yTicks;
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + plotW, y); ctx.stroke();
+    const valL = cfg.yMax - ((cfg.yMax - cfg.yMin) * i) / yTicks;
+    ctx.fillStyle = "#475569"; ctx.font = "11px Segoe UI, sans-serif";
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.fillText(valL.toFixed(cfg.yDecimals ?? 1), pad.left - 6, y);
+    if (hasRight) {
+      const valR = cfg.y2Max - ((cfg.y2Max - cfg.y2Min) * i) / yTicks;
+      ctx.fillStyle = "#059669"; ctx.textAlign = "left";
+      ctx.fillText(valR.toFixed(0) + "%", pad.left + plotW + 6, y);
     }
+  }
 
-    const model = new BeamDNN(2 * Nt, M);
-    const lossHist = [], accHist = [], epLabels = [];
-    const batchSize = 64;
+  const nPts = cfg.labels.length;
+  const stepX = Math.max(1, Math.floor(nPts / 6));
+  ctx.fillStyle = "#475569"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+  for (let i = 0; i < nPts; i += stepX) {
+    const x = pad.left + (nPts > 1 ? (plotW * i) / (nPts - 1) : plotW / 2);
+    ctx.fillText(String(cfg.labels[i]), x, pad.top + plotH + 6);
+  }
 
-    for (let ep = 1; ep <= epochs; ep++) {
-      const perm = Array.from({ length: nTrain }, (_, i) => i);
-      for (let i = nTrain - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [perm[i], perm[j]] = [perm[j], perm[i]];
-      }
-      let epLoss = 0.0, batches = 0;
-      for (let start = 0; start < nTrain; start += batchSize) {
-        const bx = [], by = [];
-        for (let idx = start; idx < Math.min(start + batchSize, nTrain); idx++) {
-          bx.push(X_tr[perm[idx]]);
-          by.push(y_tr[perm[idx]]);
-        }
-        epLoss += model.trainBatch(bx, by, 0.004);
-        batches++;
-      }
+  ctx.fillStyle = "#0f172a"; ctx.font = "bold 11px Segoe UI, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText(cfg.xTitle || "", pad.left + plotW / 2, h - 14);
+  ctx.save(); ctx.translate(13, pad.top + plotH / 2); ctx.rotate(-Math.PI / 2);
+  ctx.fillText(cfg.yTitle || "", 0, 0); ctx.restore();
 
-      let correct1 = 0;
-      for (let i = 0; i < nTest; i++) {
-        if (model.predictTopK(X_te[i], 1)[0] === y_te[i]) correct1++;
-      }
-      epLabels.push(ep);
-      lossHist.push(epLoss / batches);
-      accHist.push((correct1 / nTest) * 100);
-
-      if (ep % 2 === 0 || ep === epochs) {
-        status.textContent = `Đang huấn luyện AI: Epoch ${ep}/${epochs} — Top-1 Acc: ${accHist[accHist.length - 1].toFixed(1)}%`;
-        prog.style.width = `${10 + Math.round((ep / epochs) * 75)}%`;
-        await new Promise(r => setTimeout(r, 0));
-      }
-    }
-
-    const maxLoss = Math.max(...lossHist, 1.0);
-    drawLineChart("trainChart", {
-      labels: epLabels,
-      xTitle: "Epoch",
-      yTitle: "Cross-Entropy Loss",
-      yMin: 0,
-      yMax: Math.ceil(maxLoss * 10) / 10,
-      yDecimals: 1,
-      y2Title: "Accuracy (%)",
-      y2Min: 0,
-      y2Max: 100,
-      datasets: [
-        { label: "Training Loss", data: lossHist, color: "#dc2626", axis: "left", width: 2 },
-        { label: "Validation Top-1 Accuracy (%)", data: accHist, color: "#059669", axis: "right", width: 2 }
-      ]
+  cfg.datasets.forEach(ds => {
+    const minV = ds.axis === "right" ? cfg.y2Min : cfg.yMin;
+    const maxV = ds.axis === "right" ? cfg.y2Max : cfg.yMax;
+    ctx.save(); ctx.strokeStyle = ds.color; ctx.lineWidth = ds.width || 2;
+    if (ds.dash) ctx.setLineDash(ds.dash);
+    ctx.beginPath();
+    ds.data.forEach((v, idx) => {
+      const x = pad.left + (nPts > 1 ? (plotW * idx) / (nPts - 1) : plotW / 2);
+      const clamped = Math.max(minV, Math.min(maxV, v));
+      const y = pad.top + plotH - ((clamped - minV) / Math.max(maxV - minV, 1e-6)) * plotH;
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     });
-
-    let top1 = 0, top3 = 0;
-    for (let i = 0; i < nTest; i++) {
-      const preds = model.predictTopK(X_te[i], 3);
-      if (preds[0] === y_te[i]) top1++;
-      if (preds.includes(y_te[i])) top3++;
+    ctx.stroke();
+    if (ds.fill) {
+      ctx.lineTo(pad.left + plotW, pad.top + plotH); ctx.lineTo(pad.left, pad.top + plotH);
+      ctx.closePath(); ctx.fillStyle = ds.fill; ctx.fill();
     }
-    const top1Pct = ((top1 / nTest) * 100).toFixed(1);
-    const top3Pct = ((top3 / nTest) * 100).toFixed(1);
-    document.getElementById("kpiTop1").textContent = `${top1Pct} %`;
-    document.getElementById("kpiTop3Sub").textContent = `Top-1: ${top1Pct}% | Top-3: ${top3Pct}%`;
-
-    status.textContent = "Đang đánh giá SINR & Sum-rate đa người dùng theo SNR...";
-    await new Promise(r => setTimeout(r, 15));
-
-    const snrList = [-10, -5, 0, 5, 10, 15, 20];
-    const rateExh = [], rateAI = [], rateRnd = [];
-    const sinrExh = [], sinrAI = [], sinrRnd = [];
-    const tbody = document.getElementById("resultTableBody");
-    tbody.innerHTML = "";
-    const nTrials = 200;
-
-    for (const snrDb of snrList) {
-      const nStd = Math.sqrt(Math.pow(10, -snrDb / 10.0) / 2.0);
-      let rExh = 0, rAI = 0, rRnd = 0;
-      let sExh = 0, sAI = 0, sRnd = 0;
-      for (let tr = 0; tr < nTrials; tr++) {
-        const H_K = [], bExh = [], bAI = [], bRnd = [];
-        for (let k = 0; k < K; k++) {
-          const hk = generateChannel(Nt, L);
-          H_K.push(hk);
-          bExh.push(exhaustiveSearch(currentW, hk));
-
-          const hEst = { re: new Float64Array(Nt), im: new Float64Array(Nt) };
-          for (let n = 0; n < Nt; n++) {
-            hEst.re[n] = hk.re[n] + nStd * randn();
-            hEst.im[n] = hk.im[n] + nStd * randn();
-          }
-          bAI.push(model.predictTopK(extractFeatures(hEst, Nt), 1)[0]);
-          bRnd.push(Math.floor(Math.random() * M));
-        }
-        const mExh = computeMultiUEMetrics(H_K, currentW, bExh, snrDb, K);
-        const mAI = computeMultiUEMetrics(H_K, currentW, bAI, snrDb, K);
-        const mRnd = computeMultiUEMetrics(H_K, currentW, bRnd, snrDb, K);
-
-        rExh += mExh.sumRate; sExh += mExh.avgSinrDb;
-        rAI += mAI.sumRate;   sAI += mAI.avgSinrDb;
-        rRnd += mRnd.sumRate; sRnd += mRnd.avgSinrDb;
-      }
-
-      const avgRateExh = rExh / nTrials, avgSinrExh = sExh / nTrials;
-      const avgRateAI = rAI / nTrials,   avgSinrAI = sAI / nTrials;
-      const avgRateRnd = rRnd / nTrials, avgSinrRnd = sRnd / nTrials;
-
-      rateExh.push(avgRateExh); sinrExh.push(avgSinrExh);
-      rateAI.push(avgRateAI);   sinrAI.push(avgSinrAI);
-      rateRnd.push(avgRateRnd); sinrRnd.push(avgSinrRnd);
-
-      const pct = ((avgRateAI / avgRateExh) * 100).toFixed(1);
-      if (snrDb === 10) {
-        document.getElementById("kpiSinr").textContent = `${avgSinrAI.toFixed(1)} dB`;
-        document.getElementById("kpiSinrSub").textContent = `AI: ${avgSinrAI.toFixed(1)} dB vs Vét cạn: ${avgSinrExh.toFixed(1)} dB`;
-        document.getElementById("kpiRateRatio").textContent = `${pct} %`;
-        document.getElementById("kpiRateSub").textContent = `AI: ${avgRateAI.toFixed(2)} vs Vét cạn: ${avgRateExh.toFixed(2)} bps/Hz`;
-      }
-
-      tbody.innerHTML += `<tr>
-        <td><b>${snrDb} dB</b></td>
-        <td>${avgSinrExh.toFixed(2)}</td>
-        <td style="color:#0f766e; font-weight:600;">${avgSinrAI.toFixed(2)}</td>
-        <td>${avgRateExh.toFixed(2)}</td>
-        <td style="color:#1d4ed8; font-weight:600;">${avgRateAI.toFixed(2)}</td>
-        <td>${avgRateRnd.toFixed(2)}</td>
-        <td><b>${pct}%</b></td>
-      </tr>`;
+    if (ds.points) {
+      ctx.setLineDash([]); ctx.fillStyle = ds.color;
+      ds.data.forEach((v, idx) => {
+        const x = pad.left + (nPts > 1 ? (plotW * idx) / (nPts - 1) : plotW / 2);
+        const clamped = Math.max(minV, Math.min(maxV, v));
+        const y = pad.top + plotH - ((clamped - minV) / Math.max(maxV - minV, 1e-6)) * plotH;
+        ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
+      });
     }
+    ctx.restore();
+  });
 
-    const minSinr = Math.floor(Math.min(...sinrRnd) / 5) * 5;
-    const maxSinr = Math.ceil(Math.max(...sinrExh) / 5) * 5;
-    drawLineChart("sinrChart", {
-      labels: snrList.map(s => `${s} dB`),
-      xTitle: "SNR (dB)",
-      yTitle: "SINR trung bình (dB)",
-      yMin: minSinr,
-      yMax: Math.max(maxSinr, 20),
-      yDecimals: 0,
-      datasets: [
-        { label: "Vét cạn", data: sinrExh, color: "#0f172a", width: 2.2, points: true },
-        { label: "AI (DNN)", data: sinrAI, color: "#0f766e", width: 2.2, dash: [6, 4], points: true },
-        { label: "Ngẫu nhiên", data: sinrRnd, color: "#64748b", width: 1.6, dash: [2, 3], points: true }
-      ]
+  let legX = pad.left, legY = 12;
+  ctx.font = "10.5px Segoe UI, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  cfg.datasets.forEach(ds => {
+    const tw = ctx.measureText(ds.label).width + 26;
+    if (legX + tw > w - 10) { legX = pad.left; legY += 14; }
+    ctx.fillStyle = ds.color; ctx.fillRect(legX, legY - 1.5, 13, 3);
+    ctx.fillStyle = "#1e293b"; ctx.fillText(ds.label, legX + 17, legY);
+    legX += tw;
+  });
+}
+
+function drawBarChart(canvasId, cfg) {
+  const c = setupCanvas(canvasId);
+  if (!c) return;
+  const { ctx, w, h } = c;
+  const hasLine = !!cfg.lineSeries;
+  const pad = { top: 38, right: hasLine ? 52 : 18, bottom: 42, left: 50 };
+  const plotW = w - pad.left - pad.right;
+  const plotH = h - pad.top - pad.bottom;
+
+  ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1;
+  for (let i = 0; i <= 5; i++) {
+    const y = pad.top + (plotH * i) / 5;
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + plotW, y); ctx.stroke();
+    const val = cfg.yMax - ((cfg.yMax - cfg.yMin) * i) / 5;
+    ctx.fillStyle = "#475569"; ctx.font = "11px Segoe UI, sans-serif";
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.fillText(val.toFixed(0), pad.left - 6, y);
+    if (hasLine) {
+      const valR = cfg.lineMax - ((cfg.lineMax - cfg.lineMin) * i) / 5;
+      ctx.fillStyle = cfg.lineSeries.color; ctx.textAlign = "left";
+      ctx.fillText(valR.toFixed(0), pad.left + plotW + 6, y);
+    }
+  }
+
+  const nGroups = cfg.labels.length;
+  const nBars = cfg.datasets.length;
+  const groupW = plotW / nGroups;
+  const barW = Math.min(34, (groupW * 0.72) / nBars);
+
+  for (let g = 0; g < nGroups; g++) {
+    const cx = pad.left + groupW * (g + 0.5);
+    ctx.fillStyle = "#0f172a"; ctx.font = "bold 11px Segoe UI, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    ctx.fillText(cfg.labels[g], cx, pad.top + plotH + 7);
+
+    const startX = cx - (nBars * barW) / 2;
+    for (let b = 0; b < nBars; b++) {
+      const v = cfg.datasets[b].data[g];
+      const bh = ((v - cfg.yMin) / (cfg.yMax - cfg.yMin)) * plotH;
+      const bx = startX + b * barW + 1;
+      const by = pad.top + plotH - bh;
+      ctx.fillStyle = cfg.datasets[b].color;
+      ctx.fillRect(bx, by, barW - 2, bh);
+
+      ctx.fillStyle = "#1e293b"; ctx.font = "bold 9.5px Segoe UI, sans-serif";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(v.toFixed(cfg.valDecimals ?? 1) + (cfg.suffix || ""), bx + (barW - 2) / 2, by - 2);
+    }
+  }
+
+  if (hasLine) {
+    const ls = cfg.lineSeries;
+    ctx.save(); ctx.strokeStyle = ls.color; ctx.lineWidth = 2.2; ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ls.data.forEach((v, g) => {
+      const cx = pad.left + groupW * (g + 0.5);
+      const y = pad.top + plotH - ((v - cfg.lineMin) / (cfg.lineMax - cfg.lineMin)) * plotH;
+      if (g === 0) ctx.moveTo(cx, y); else ctx.lineTo(cx, y);
     });
-
-    const maxRate = Math.ceil(Math.max(...rateExh) / 5) * 5;
-    drawLineChart("rateChart", {
-      labels: snrList.map(s => `${s} dB`),
-      xTitle: "SNR (dB)",
-      yTitle: "Sum-rate (bps/Hz)",
-      yMin: 0,
-      yMax: Math.max(maxRate, 10),
-      yDecimals: 0,
-      datasets: [
-        { label: "Vét cạn", data: rateExh, color: "#0f172a", width: 2.2, points: true },
-        { label: "AI (DNN)", data: rateAI, color: "#dc2626", width: 2.2, dash: [6, 4], points: true },
-        { label: "Ngẫu nhiên", data: rateRnd, color: "#64748b", width: 1.6, dash: [2, 3], points: true }
-      ]
+    ctx.stroke(); ctx.setLineDash([]);
+    ls.data.forEach((v, g) => {
+      const cx = pad.left + groupW * (g + 0.5);
+      const y = pad.top + plotH - ((v - cfg.lineMin) / (cfg.lineMax - cfg.lineMin)) * plotH;
+      ctx.fillStyle = ls.color; ctx.beginPath(); ctx.arc(cx, y, 4.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.fillRect(cx + 6, y - 9, 46, 16);
+      ctx.strokeStyle = ls.color; ctx.lineWidth = 1; ctx.strokeRect(cx + 6, y - 9, 46, 16);
+      ctx.fillStyle = ls.color; ctx.font = "bold 9.5px Segoe UI, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillText(v.toFixed(1) + "dB", cx + 9, y - 1);
     });
+    ctx.restore();
+  }
 
-    prog.style.width = "100%";
-    status.textContent = "Hoàn tất mô phỏng! Đổi số anten (32/64/128) hoặc kéo thanh trượt Beam Index để khảo sát thêm.";
-  } catch (err) {
-    status.style.color = "#dc2626";
-    status.textContent = "Lỗi chạy mô phỏng: " + err.message;
-  } finally {
-    btn.disabled = false;
+  let legX = pad.left;
+  ctx.font = "10.5px Segoe UI, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  cfg.datasets.forEach(ds => {
+    ctx.fillStyle = ds.color; ctx.fillRect(legX, 13, 12, 10);
+    ctx.fillStyle = "#1e293b"; ctx.fillText(ds.label, legX + 16, 18);
+    legX += ctx.measureText(ds.label).width + 28;
+  });
+}
+
+function drawPolarBeam(canvasId, Nt, beamIdx) {
+  const c = setupCanvas(canvasId);
+  if (!c) return;
+  const { ctx, w, h } = c;
+  const cx = w / 2, cy = h * 0.84;
+  const maxR = Math.min(w * 0.44, h * 0.74);
+
+  // Vòng tròn đồng tâm dB
+  const rings = [0, -10, -20, -30];
+  rings.forEach((db, idx) => {
+    const r = maxR * ((db + 35) / 35);
+    ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI, 2 * Math.PI); ctx.stroke();
+    ctx.fillStyle = "#64748b"; ctx.font = "10px Segoe UI, sans-serif";
+    ctx.textAlign = "left"; ctx.fillText(`${db} dB`, cx + 4, cy - r + 10);
+  });
+
+  // Tia góc -90 đến +90
+  for (let deg = -90; deg <= 90; deg += 30) {
+    const rad = ((deg - 90) * Math.PI) / 180;
+    ctx.strokeStyle = "#e2e8f0"; ctx.beginPath();
+    ctx.moveTo(cx, cy); ctx.lineTo(cx + maxR * Math.cos(rad), cy + maxR * Math.sin(rad)); ctx.stroke();
+    ctx.fillStyle = "#334155"; ctx.font = "bold 10.5px Segoe UI, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(`${deg}°`, cx + (maxR + 15) * Math.cos(rad), cy + (maxR + 15) * Math.sin(rad));
+  }
+
+  const W = createDFTCodebook(Nt, Nt);
+  ctx.beginPath();
+  for (let deg = -90; deg <= 90; deg += 0.5) {
+    const th = (deg * Math.PI) / 180;
+    const g = beamGain(W[beamIdx], steeringVector(Nt, th));
+    const db = Math.max(-35, 10 * Math.log10(Math.max(g, 1e-4)));
+    const r = maxR * ((db + 35) / 35);
+    const rad = ((deg - 90) * Math.PI) / 180;
+    const x = cx + r * Math.cos(rad), y = cy + r * Math.sin(rad);
+    if (deg === -90) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = "rgba(29, 78, 216, 0.22)"; ctx.fill();
+  ctx.strokeStyle = "#1d4ed8"; ctx.lineWidth = 2.2; ctx.stroke();
+}
+
+// ============================================================================
+// 3. SÂN KHẤU KHÔNG GIAN SÓNG 5G CHUYỂN ĐỘNG (ANIMATED ARENA)
+// ============================================================================
+let arenaUEs = [];
+let arenaWalk = false;
+let arenaSweepBeam = -1;
+let arenaPhase = 0;
+
+function initArenaUEs(K = 4) {
+  const Nt = parseInt(document.getElementById("c1Nt").value) || 64;
+  const W = createDFTCodebook(Nt, Nt);
+  arenaUEs = [];
+  const colors = ["#38bdf8", "#34d399", "#f472b6", "#fbbf24", "#a78bfa", "#fb7185", "#2dd4bf", "#60a5fa"];
+  for (let k = 0; k < K; k++) {
+    const baseAngle = -0.36 * Math.PI + (0.72 * Math.PI * (k + 0.5)) / K + (Math.random() - 0.5) * 0.14;
+    const dist = 0.52 + Math.random() * 0.34;
+    const ch = generateChannel(Nt, 3, baseAngle);
+    const optBeam = exhaustiveSearch(W, ch);
+    arenaUEs.push({
+      id: k + 1,
+      theta: baseAngle,
+      vTheta: (Math.random() - 0.5) * 0.004,
+      dist,
+      color: colors[k % colors.length],
+      optBeam,
+      scatterTheta: ch.angles[1]
+    });
   }
 }
 
-document.getElementById("beamSlider").addEventListener("input", (e) => {
-  const Nt = parseInt(document.getElementById("ntSelect").value);
-  const idx = parseInt(e.target.value);
-  document.getElementById("beamIdxLabel").textContent = `#${idx}`;
-  renderBeamPattern(Nt, idx);
+function animateArena() {
+  const c = setupCanvas("arenaCanvas", 650, 310);
+  if (c) {
+    const { ctx, w, h } = c;
+    arenaPhase += 0.06;
+    const bx = w * 0.5, by = h * 0.88;
+    const maxR = Math.min(w * 0.45, h * 0.78);
+    const Nt = parseInt(document.getElementById("c1Nt").value) || 64;
+
+    // Nền radar 5G
+    const grad = ctx.createRadialGradient(bx, by, 10, bx, by, maxR * 1.15);
+    grad.addColorStop(0, "#172554");
+    grad.addColorStop(1, "#090d16");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Vòng cự ly
+    [0.35, 0.68, 1.0].forEach((f, idx) => {
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.18)";
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.arc(bx, by, maxR * f, Math.PI, 2 * Math.PI); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(148, 163, 184, 0.65)";
+      ctx.font = "10px Segoe UI, sans-serif";
+      ctx.fillText(`${(idx + 1) * 50}m`, bx + maxR * f + 4, by - 4);
+    });
+
+    // Chùm tia đang quét vét cạn (màu cam hổ phách)
+    if (arenaSweepBeam >= 0) {
+      const sTheta = beamIdxToAngleRad(arenaSweepBeam, Nt);
+      const canvasAng = sTheta - Math.PI / 2;
+      const spread = (Math.PI / Nt) * 2.2;
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.arc(bx, by, maxR * 1.02, canvasAng - spread, canvasAng + spread);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(245, 158, 11, 0.34)";
+      ctx.fill();
+    }
+
+    // Cập nhật & vẽ từng UE + Búp sóng AI khóa mục tiêu
+    const W = createDFTCodebook(Nt, Nt);
+    arenaUEs.forEach(ue => {
+      if (arenaWalk) {
+        ue.theta += ue.vTheta;
+        if (ue.theta > 0.42 * Math.PI || ue.theta < -0.42 * Math.PI) ue.vTheta *= -1;
+        const ch = generateChannel(Nt, 2, ue.theta);
+        ue.optBeam = exhaustiveSearch(W, ch);
+      }
+
+      const canvasAng = ue.theta - Math.PI / 2;
+      const ux = bx + maxR * ue.dist * Math.cos(canvasAng);
+      const uy = by + maxR * ue.dist * Math.sin(canvasAng);
+
+      // Búp sóng định hướng từ BS tới UE
+      const beamAng = beamIdxToAngleRad(ue.optBeam, Nt) - Math.PI / 2;
+      const lobeWidth = Math.max(0.035, (Math.PI / Nt) * 1.8);
+      const bGrad = ctx.createRadialGradient(bx, by, 8, bx, by, maxR * ue.dist * 1.08);
+      bGrad.addColorStop(0, "rgba(56, 189, 248, 0.55)");
+      bGrad.addColorStop(1, "rgba(16, 185, 129, 0.04)");
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.arc(bx, by, maxR * ue.dist * 1.06, beamAng - lobeWidth, beamAng + lobeWidth);
+      ctx.closePath();
+      ctx.fillStyle = bGrad;
+      ctx.fill();
+
+      // Tia LOS (xanh lá)
+      ctx.strokeStyle = "rgba(52, 211, 153, 0.7)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ux, uy); ctx.stroke();
+
+      // Điểm tán xạ NLOS (cam đứt nét)
+      const scAng = ue.scatterTheta - Math.PI / 2;
+      const sx = bx + maxR * (ue.dist * 0.65) * Math.cos(scAng);
+      const sy = by + maxR * (ue.dist * 0.65) * Math.sin(scAng);
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.42)";
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(sx, sy); ctx.lineTo(ux, uy); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.arc(sx, sy, 2.5, 0, Math.PI * 2); ctx.fill();
+
+      // Vòng sóng nhịp tại UE
+      const pulse = 6 + 4 * Math.sin(arenaPhase + ue.id);
+      ctx.strokeStyle = ue.color; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(ux, uy, pulse, 0, Math.PI * 2); ctx.stroke();
+
+      // Biểu tượng UE
+      ctx.fillStyle = ue.color;
+      ctx.beginPath(); ctx.arc(ux, uy, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 10.5px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`UE#${ue.id} (Beam #${ue.optBeam})`, ux, uy - 12);
+    });
+
+    // Trạm gốc BS ở đáy
+    ctx.fillStyle = "#38bdf8";
+    ctx.fillRect(bx - 24, by - 6, 48, 12);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 11px Segoe UI, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(`Trạm gốc 5G BS (${Nt} anten ULA)`, bx, by + 18);
+  }
+  requestAnimationFrame(animateArena);
+}
+
+// ============================================================================
+// 4. LOGIC 4 TRƯỜNG HỢP MÔ PHỎNG
+// ============================================================================
+let autoSweepTimer = null;
+let trainedModelC2 = null;
+let trainedWC2 = null;
+
+function updateCase1Charts(compareMode = false) {
+  const Nt = parseInt(document.getElementById("c1Nt").value);
+  const slider = document.getElementById("c1Slider");
+  slider.max = Nt - 1;
+  if (parseInt(slider.value) >= Nt) slider.value = Math.floor(Nt / 8);
+  const idx = parseInt(slider.value);
+
+  const degApprox = (beamIdxToAngleRad(idx, Nt) * 180 / Math.PI).toFixed(1);
+  document.getElementById("c1BeamVal").textContent = `#${idx} (Góc hướng ≈ ${degApprox}°)`;
+
+  const hpbw = (101.5 / Nt).toFixed(2);
+  const fnull = (Math.asin(2 / Nt) * 180 / Math.PI).toFixed(2);
+  const arrayGain = (10 * Math.log10(Nt)).toFixed(2);
+  document.getElementById("c1Hpbw").textContent = `${hpbw}°`;
+  document.getElementById("c1Null").textContent = `± ${fnull}°`;
+  document.getElementById("c1Sll").textContent = `-13.25 dB`;
+  document.getElementById("c1Gain").textContent = `+${arrayGain} dBi`;
+
+  const anglesDeg = [];
+  for (let d = -90; d <= 90; d += 1) anglesDeg.push(`${d}°`);
+
+  if (!compareMode) {
+    const W = createDFTCodebook(Nt, Nt);
+    const gains = [];
+    for (let d = -90; d <= 90; d += 1) {
+      const g = beamGain(W[idx], steeringVector(Nt, d * Math.PI / 180));
+      gains.push(10 * Math.log10(Math.max(g, 1e-4)));
+    }
+    drawLineChart("c1CartChart", {
+      labels: anglesDeg, xTitle: "Góc phương vị (độ)", yTitle: "Độ lợi (dB)",
+      yMin: -35, yMax: 2, yDecimals: 0,
+      datasets: [{ label: `Beam #${idx} (${Nt} anten)`, data: gains, color: "#1d4ed8", fill: "rgba(29,78,216,0.14)", width: 2 }]
+    });
+  } else {
+    const datasets = [
+      { nt: 32, color: "#dc2626", label: "32 anten (HPBW 3.17°)" },
+      { nt: 64, color: "#0f766e", label: "64 anten (HPBW 1.58°)" },
+      { nt: 128, color: "#1d4ed8", label: "128 anten (HPBW 0.79°)" }
+    ].map(cfg => {
+      const W = createDFTCodebook(cfg.nt, cfg.nt);
+      const arr = [];
+      for (let d = -90; d <= 90; d += 1) {
+        const g = beamGain(W[0], steeringVector(cfg.nt, d * Math.PI / 180));
+        arr.push(10 * Math.log10(Math.max(g, 1e-4)));
+      }
+      return { label: cfg.label, data: arr, color: cfg.color, width: 1.9 };
+    });
+    drawLineChart("c1CartChart", {
+      labels: anglesDeg, xTitle: "Góc phương vị (độ)", yTitle: "Độ lợi (dB)",
+      yMin: -35, yMax: 2, yDecimals: 0, datasets
+    });
+  }
+  drawPolarBeam("c1PolarChart", Nt, idx);
+}
+
+async function runCase2() {
+  const btn = document.getElementById("btnRunCase2");
+  const status = document.getElementById("c2Status");
+  const prog = document.getElementById("c2Prog");
+  btn.disabled = true;
+
+  const Nt = parseInt(document.getElementById("c2Nt").value);
+  const K = parseInt(document.getElementById("c2K").value);
+  const L = parseInt(document.getElementById("c2L").value);
+  const epochs = parseInt(document.getElementById("c2Epochs").value);
+  const M = Nt, numSamples = 2500;
+
+  document.getElementById("c2KpiOvh").textContent = `Giảm ${M}×`;
+  document.getElementById("c2KpiOvhSub").textContent = `Tiết kiệm ${((1 - 1 / M) * 100).toFixed(2)}% khe thời gian`;
+
+  status.textContent = `Đang sinh ${numSamples} mẫu kênh CSI & nhãn tìm kiếm vét cạn...`;
+  prog.style.width = "10%";
+  await new Promise(r => setTimeout(r, 15));
+
+  const W = createDFTCodebook(Nt, M);
+  const nTrain = 2000, nTest = 500;
+  const X_tr = [], y_tr = [], X_te = [], y_te = [];
+
+  for (let i = 0; i < numSamples; i++) {
+    const ch = generateChannel(Nt, L);
+    const best = exhaustiveSearch(W, ch);
+    const snr = Math.random() * 22 - 2;
+    const nStd = Math.sqrt(Math.pow(10, -snr / 10) / 2);
+    const hEst = { re: new Float64Array(Nt), im: new Float64Array(Nt) };
+    for (let n = 0; n < Nt; n++) { hEst.re[n] = ch.re[n] + nStd * randn(); hEst.im[n] = ch.im[n] + nStd * randn(); }
+    const feat = extractFeatures(hEst, Nt);
+    if (i < nTrain) { X_tr.push(feat); y_tr.push(best); } else { X_te.push(feat); y_te.push(best); }
+  }
+
+  const model = new BeamDNN(2 * Nt, M);
+  const lossHist = [], accHist = [], epLabels = [];
+  for (let ep = 1; ep <= epochs; ep++) {
+    const perm = Array.from({ length: nTrain }, (_, i) => i);
+    for (let i = nTrain - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
+    let epLoss = 0, batches = 0;
+    for (let s = 0; s < nTrain; s += 64) {
+      const bx = [], by = [];
+      for (let k = s; k < Math.min(s + 64, nTrain); k++) { bx.push(X_tr[perm[k]]); by.push(y_tr[perm[k]]); }
+      epLoss += model.trainBatch(bx, by, 0.004); batches++;
+    }
+    let c1 = 0;
+    for (let i = 0; i < nTest; i++) if (model.predictTopK(X_te[i], 1).indices[0] === y_te[i]) c1++;
+    epLabels.push(ep); lossHist.push(epLoss / batches); accHist.push((c1 / nTest) * 100);
+    if (ep % 2 === 0 || ep === epochs) {
+      status.textContent = `Huấn luyện AI: Epoch ${ep}/${epochs} — Top-1 Accuracy: ${accHist[accHist.length - 1].toFixed(1)}%`;
+      prog.style.width = `${10 + Math.round((ep / epochs) * 70)}%`;
+      await new Promise(r => setTimeout(r, 0));
+    }
+  }
+
+  trainedModelC2 = model;
+  trainedWC2 = W;
+  document.getElementById("btnTestSingleUE").disabled = false;
+
+  drawLineChart("c2TrainChart", {
+    labels: epLabels, xTitle: "Epoch", yTitle: "Cross-Entropy Loss", yMin: 0, yMax: Math.ceil(Math.max(...lossHist) * 10) / 10,
+    y2Title: "Accuracy (%)", y2Min: 0, y2Max: 100,
+    datasets: [
+      { label: "Training Loss", data: lossHist, color: "#dc2626", axis: "left", width: 2 },
+      { label: "Validation Top-1 (%)", data: accHist, color: "#059669", axis: "right", width: 2 }
+    ]
+  });
+
+  let t1 = 0, t3 = 0;
+  for (let i = 0; i < nTest; i++) {
+    const res = model.predictTopK(X_te[i], 3).indices;
+    if (res[0] === y_te[i]) t1++;
+    if (res.includes(y_te[i])) t3++;
+  }
+  const t1p = ((t1 / nTest) * 100).toFixed(1), t3p = ((t3 / nTest) * 100).toFixed(1);
+  document.getElementById("c2KpiAcc").textContent = `${t1p} %`;
+  document.getElementById("c2KpiAccSub").textContent = `Top-1: ${t1p}% | Top-3: ${t3p}%`;
+
+  const snrList = [-10, -5, 0, 5, 10, 15, 20];
+  const rExh = [], rAI = [], rRnd = [], sExh = [], sAI = [], sRnd = [];
+  const tbody = document.getElementById("c2Tbody");
+  tbody.innerHTML = "";
+
+  for (const snrDb of snrList) {
+    const nStd = Math.sqrt(Math.pow(10, -snrDb / 10) / 2);
+    let sumRE = 0, sumRA = 0, sumRR = 0, sumSE = 0, sumSA = 0, sumSR = 0;
+    const trials = 160;
+    for (let tr = 0; tr < trials; tr++) {
+      const H_K = [], bE = [], bA = [], bR = [];
+      for (let k = 0; k < K; k++) {
+        const hk = generateChannel(Nt, L);
+        H_K.push(hk); bE.push(exhaustiveSearch(W, hk));
+        const hEst = { re: new Float64Array(Nt), im: new Float64Array(Nt) };
+        for (let n = 0; n < Nt; n++) { hEst.re[n] = hk.re[n] + nStd * randn(); hEst.im[n] = hk.im[n] + nStd * randn(); }
+        bA.push(model.predictTopK(extractFeatures(hEst, Nt), 1).indices[0]);
+        bR.push(Math.floor(Math.random() * M));
+      }
+      const mE = computeMultiUEMetrics(H_K, W, bE, snrDb, K);
+      const mA = computeMultiUEMetrics(H_K, W, bA, snrDb, K);
+      const mR = computeMultiUEMetrics(H_K, W, bR, snrDb, K);
+      sumRE += mE.sumRate; sumSE += mE.avgSinrDb;
+      sumRA += mA.sumRate; sumSA += mA.avgSinrDb;
+      sumRR += mR.sumRate; sumSR += mR.avgSinrDb;
+    }
+    const aRE = sumRE / trials, aRA = sumRA / trials, aRR = sumRR / trials;
+    const aSE = sumSE / trials, aSA = sumSA / trials, aSR = sumSR / trials;
+    rExh.push(aRE); rAI.push(aRA); rRnd.push(aRR);
+    sExh.push(aSE); sAI.push(aSA); sRnd.push(aSR);
+    const pct = ((aRA / aRE) * 100).toFixed(1);
+
+    if (snrDb === 10) {
+      document.getElementById("c2KpiSinr").textContent = `${aSA.toFixed(1)} dB`;
+      document.getElementById("c2KpiSinrSub").textContent = `AI: ${aSA.toFixed(1)} vs Vét cạn: ${aSE.toFixed(1)} dB`;
+      document.getElementById("c2KpiRate").textContent = `${pct} %`;
+      document.getElementById("c2KpiRateSub").textContent = `AI: ${aRA.toFixed(2)} vs Vét cạn: ${aRE.toFixed(2)} bps/Hz`;
+    }
+    tbody.innerHTML += `<tr>
+      <td><b>${snrDb} dB</b></td><td>${aSE.toFixed(2)}</td><td style="color:#0f766e;font-weight:700;">${aSA.toFixed(2)}</td>
+      <td>${aRE.toFixed(2)}</td><td style="color:#1d4ed8;font-weight:700;">${aRA.toFixed(2)}</td>
+      <td>${aRR.toFixed(2)}</td><td><b>${pct}%</b></td>
+    </tr>`;
+  }
+
+  drawLineChart("c2SinrChart", {
+    labels: snrList.map(s => `${s} dB`), xTitle: "SNR (dB)", yTitle: "SINR trung bình (dB)",
+    yMin: Math.floor(Math.min(...sRnd) / 5) * 5, yMax: Math.ceil(Math.max(...sExh) / 5) * 5, yDecimals: 0,
+    datasets: [
+      { label: "Vét cạn", data: sExh, color: "#0f172a", width: 2.2, points: true },
+      { label: "AI (DNN)", data: sAI, color: "#0f766e", width: 2.2, dash: [6, 4], points: true },
+      { label: "Ngẫu nhiên", data: sRnd, color: "#64748b", width: 1.6, dash: [2, 3], points: true }
+    ]
+  });
+  drawLineChart("c2RateChart", {
+    labels: snrList.map(s => `${s} dB`), xTitle: "SNR (dB)", yTitle: "Sum-rate (bps/Hz)",
+    yMin: 0, yMax: Math.ceil(Math.max(...rExh) / 5) * 5, yDecimals: 0,
+    datasets: [
+      { label: "Vét cạn", data: rExh, color: "#0f172a", width: 2.2, points: true },
+      { label: "AI (DNN)", data: rAI, color: "#dc2626", width: 2.2, dash: [6, 4], points: true },
+      { label: "Ngẫu nhiên", data: rRnd, color: "#64748b", width: 1.6, dash: [2, 3], points: true }
+    ]
+  });
+
+  testSingleUEInference();
+  prog.style.width = "100%";
+  status.textContent = "Hoàn tất Trường hợp 2! Bạn có thể bấm 'Thử suy luận 1 UE ngẫu nhiên' để xem Top-5 Beam.";
+  btn.disabled = false;
+}
+
+function testSingleUEInference() {
+  if (!trainedModelC2 || !trainedWC2) return;
+  const Nt = trainedWC2.length;
+  const L = parseInt(document.getElementById("c2L").value);
+  const ch = generateChannel(Nt, L);
+  const trueBest = exhaustiveSearch(trainedWC2, ch);
+  const nStd = Math.sqrt(Math.pow(10, -10 / 10) / 2);
+  const hEst = { re: new Float64Array(Nt), im: new Float64Array(Nt) };
+  for (let n = 0; n < Nt; n++) { hEst.re[n] = ch.re[n] + nStd * randn(); hEst.im[n] = ch.im[n] + nStd * randn(); }
+  const { indices, probs } = trainedModelC2.predictTopK(extractFeatures(hEst, Nt), 5);
+  const labels = indices.map(idx => idx === trueBest ? `Beam #${idx} ★` : `Beam #${idx}`);
+  const vals = indices.map(idx => probs[idx] * 100);
+  drawBarChart("c2ProbChart", {
+    labels, yMin: 0, yMax: 100, valDecimals: 1, suffix: "%",
+    datasets: [{ label: `Xác suất dự đoán AI (Nhãn chuẩn: Beam #${trueBest})`, data: vals, color: "#1d4ed8" }]
+  });
+}
+
+async function runCase3() {
+  const btn = document.getElementById("btnRunCase3");
+  const status = document.getElementById("c3Status");
+  const prog = document.getElementById("c3Prog");
+  btn.disabled = true;
+
+  const ntConfigs = [32, 64, 128];
+  const snrList = [-10, -5, 0, 5, 10, 15, 20];
+  const tbody = document.getElementById("c3Tbody");
+  tbody.innerHTML = "";
+
+  const lineDatasets = [];
+  const colors = {
+    32: ["#991b1b", "#dc2626"],
+    64: ["#0f766e", "#10b981"],
+    128: ["#0f172a", "#1d4ed8"]
+  };
+  const top1Arr = [], top3Arr = [], effArr = [];
+
+  for (let idxCfg = 0; idxCfg < ntConfigs.length; idxCfg++) {
+    const Nt = ntConfigs[idxCfg], M = Nt, K = 4, L = 3;
+    status.textContent = `Đang huấn luyện và đánh giá cấu hình ${Nt} anten (${idxCfg + 1}/3)...`;
+    prog.style.width = `${15 + idxCfg * 28}%`;
+    await new Promise(r => setTimeout(r, 20));
+
+    const W = createDFTCodebook(Nt, M);
+    const nTrain = 1600, nTest = 400;
+    const X_tr = [], y_tr = [], X_te = [], y_te = [];
+    for (let i = 0; i < nTrain + nTest; i++) {
+      const ch = generateChannel(Nt, L);
+      const best = exhaustiveSearch(W, ch);
+      const nStd = Math.sqrt(Math.pow(10, -(Math.random() * 20) / 10) / 2);
+      const hEst = { re: new Float64Array(Nt), im: new Float64Array(Nt) };
+      for (let n = 0; n < Nt; n++) { hEst.re[n] = ch.re[n] + nStd * randn(); hEst.im[n] = ch.im[n] + nStd * randn(); }
+      const feat = extractFeatures(hEst, Nt);
+      if (i < nTrain) { X_tr.push(feat); y_tr.push(best); } else { X_te.push(feat); y_te.push(best); }
+    }
+
+    const model = new BeamDNN(2 * Nt, M);
+    for (let ep = 0; ep < 32; ep++) {
+      for (let s = 0; s < nTrain; s += 64) {
+        model.trainBatch(X_tr.slice(s, s + 64), y_tr.slice(s, s + 64), 0.004);
+      }
+    }
+
+    let t1 = 0, t3 = 0;
+    for (let i = 0; i < nTest; i++) {
+      const top = model.predictTopK(X_te[i], 3).indices;
+      if (top[0] === y_te[i]) t1++;
+      if (top.includes(y_te[i])) t3++;
+    }
+    const t1Pct = (t1 / nTest) * 100, t3Pct = (t3 / nTest) * 100;
+    top1Arr.push(t1Pct); top3Arr.push(t3Pct);
+
+    const rateE = [], rateA = [];
+    let sinr10E = 0, sinr10A = 0, rate10E = 0, rate10A = 0;
+    for (const snrDb of snrList) {
+      const nStd = Math.sqrt(Math.pow(10, -snrDb / 10) / 2);
+      let sRE = 0, sRA = 0, sSE = 0, sSA = 0;
+      const trials = 120;
+      for (let tr = 0; tr < trials; tr++) {
+        const H_K = [], bE = [], bA = [];
+        for (let k = 0; k < K; k++) {
+          const hk = generateChannel(Nt, L);
+          H_K.push(hk); bE.push(exhaustiveSearch(W, hk));
+          const hEst = { re: new Float64Array(Nt), im: new Float64Array(Nt) };
+          for (let n = 0; n < Nt; n++) { hEst.re[n] = hk.re[n] + nStd * randn(); hEst.im[n] = hk.im[n] + nStd * randn(); }
+          bA.push(model.predictTopK(extractFeatures(hEst, Nt), 1).indices[0]);
+        }
+        const mE = computeMultiUEMetrics(H_K, W, bE, snrDb, K);
+        const mA = computeMultiUEMetrics(H_K, W, bA, snrDb, K);
+        sRE += mE.sumRate; sRA += mA.sumRate; sSE += mE.avgSinrDb; sSA += mA.avgSinrDb;
+      }
+      rateE.push(sRE / trials); rateA.push(sRA / trials);
+      if (snrDb === 10) {
+        sinr10E = sSE / trials; sinr10A = sSA / trials;
+        rate10E = sRE / trials; rate10A = sRA / trials;
+      }
+    }
+    const eff10 = (rate10A / rate10E) * 100;
+    effArr.push(eff10);
+
+    lineDatasets.push(
+      { label: `${Nt} anten – Vét cạn`, data: rateE, color: colors[Nt][0], width: 2, points: true },
+      { label: `${Nt} anten – AI`, data: rateA, color: colors[Nt][1], width: 2, dash: [5, 4], points: true }
+    );
+
+    tbody.innerHTML += `<tr>
+      <td><b>${Nt} anten</b></td><td>${t1Pct.toFixed(1)}%</td><td>${t3Pct.toFixed(1)}%</td>
+      <td>${sinr10E.toFixed(2)} dB</td><td style="color:#0f766e;font-weight:700;">${sinr10A.toFixed(2)} dB</td>
+      <td>${rate10E.toFixed(2)}</td><td style="color:#1d4ed8;font-weight:700;">${rate10A.toFixed(2)}</td>
+      <td><b>${eff10.toFixed(1)}%</b></td><td><span class="pill pill-green">Giảm ${Nt}×</span></td>
+    </tr>`;
+  }
+
+  drawLineChart("c3LineChart", {
+    labels: snrList.map(s => `${s} dB`), xTitle: "SNR (dB)", yTitle: "Sum-rate (bps/Hz)",
+    yMin: 0, yMax: 35, yDecimals: 0, datasets: lineDatasets
+  });
+  drawBarChart("c3BarChart", {
+    labels: ["32 anten", "64 anten", "128 anten"], yMin: 0, yMax: 105, valDecimals: 1, suffix: "%",
+    datasets: [
+      { label: "Top-1 Accuracy (%)", data: top1Arr, color: "#1d4ed8" },
+      { label: "Top-3 Accuracy (%)", data: top3Arr, color: "#0f766e" },
+      { label: "Hiệu suất Sum-rate (%)", data: effArr, color: "#dc2626" }
+    ]
+  });
+
+  prog.style.width = "100%";
+  status.textContent = "Hoàn tất Trường hợp 3! Đã đối chiếu xong quy mô 32, 64 và 128 anten.";
+  btn.disabled = false;
+}
+
+async function runCase4() {
+  const btn = document.getElementById("btnRunCase4");
+  const status = document.getElementById("c4Status");
+  const prog = document.getElementById("c4Prog");
+  btn.disabled = true;
+
+  const Nt = 64, M = 64, snrDb = 10;
+  const nStd = Math.sqrt(Math.pow(10, -snrDb / 10) / 2);
+  const W = createDFTCodebook(Nt, M);
+
+  // Phần A: Khảo sát K = 2, 4, 8 UE (L = 3)
+  status.textContent = "Đang khảo sát mật độ người dùng K = 2, 4, 8 UE...";
+  prog.style.width = "25%";
+  await new Promise(r => setTimeout(r, 20));
+
+  const X_tr = [], y_tr = [];
+  for (let i = 0; i < 1800; i++) {
+    const ch = generateChannel(Nt, 3);
+    y_tr.push(exhaustiveSearch(W, ch));
+    const hEst = { re: new Float64Array(Nt), im: new Float64Array(Nt) };
+    for (let n = 0; n < Nt; n++) { hEst.re[n] = ch.re[n] + nStd * randn(); hEst.im[n] = ch.im[n] + nStd * randn(); }
+    X_tr.push(extractFeatures(hEst, Nt));
+  }
+  const modelBase = new BeamDNN(2 * Nt, M);
+  for (let ep = 0; ep < 32; ep++) {
+    for (let s = 0; s < 1800; s += 64) modelBase.trainBatch(X_tr.slice(s, s + 64), y_tr.slice(s, s + 64), 0.004);
+  }
+
+  const kList = [2, 4, 8];
+  const rKE = [], rKA = [], rKR = [], sKA = [];
+  const ueTbody = document.getElementById("c4UeTbody");
+  ueTbody.innerHTML = "";
+
+  for (const K of kList) {
+    let sumRE = 0, sumRA = 0, sumRR = 0, sumSE = 0, sumSA = 0;
+    const trials = 180;
+    for (let tr = 0; tr < trials; tr++) {
+      const H_K = [], bE = [], bA = [], bR = [];
+      for (let k = 0; k < K; k++) {
+        const hk = generateChannel(Nt, 3);
+        H_K.push(hk); bE.push(exhaustiveSearch(W, hk));
+        const hEst = { re: new Float64Array(Nt), im: new Float64Array(Nt) };
+        for (let n = 0; n < Nt; n++) { hEst.re[n] = hk.re[n] + nStd * randn(); hEst.im[n] = hk.im[n] + nStd * randn(); }
+        bA.push(modelBase.predictTopK(extractFeatures(hEst, Nt), 1).indices[0]);
+        bR.push(Math.floor(Math.random() * M));
+      }
+      const mE = computeMultiUEMetrics(H_K, W, bE, snrDb, K);
+      const mA = computeMultiUEMetrics(H_K, W, bA, snrDb, K);
+      const mR = computeMultiUEMetrics(H_K, W, bR, snrDb, K);
+      sumRE += mE.sumRate; sumRA += mA.sumRate; sumRR += mR.sumRate;
+      sumSE += mE.avgSinrDb; sumSA += mA.avgSinrDb;
+    }
+    const aRE = sumRE / trials, aRA = sumRA / trials, aRR = sumRR / trials;
+    const aSE = sumSE / trials, aSA = sumSA / trials;
+    rKE.push(aRE); rKA.push(aRA); rKR.push(aRR); sKA.push(aSA);
+
+    ueTbody.innerHTML += `<tr>
+      <td><b>${K} UE</b></td><td>${aSE.toFixed(2)} dB</td><td style="color:#0f766e;font-weight:700;">${aSA.toFixed(2)} dB</td>
+      <td>${aRE.toFixed(2)}</td><td style="color:#1d4ed8;font-weight:700;">${aRA.toFixed(2)}</td>
+      <td><b>${((aRA / aRE) * 100).toFixed(1)}%</b></td>
+    </tr>`;
+  }
+
+  drawBarChart("c4UeChart", {
+    labels: ["2 UE", "4 UE", "8 UE"], yMin: 0, yMax: 35, valDecimals: 2,
+    datasets: [
+      { label: "Vét cạn Rate", data: rKE, color: "#0f172a" },
+      { label: "AI Rate", data: rKA, color: "#dc2626" },
+      { label: "Ngẫu nhiên", data: rKR, color: "#94a3b8" }
+    ],
+    lineSeries: { color: "#0f766e", data: sKA }, lineMin: 0, lineMax: 26
+  });
+
+  // Phần B: Khảo sát L = 1, 3, 5 paths (K = 4 UE)
+  status.textContent = "Đang khảo sát độ phức tạp kênh đa đường L = 1, 3, 5 paths...";
+  prog.style.width = "65%";
+  await new Promise(r => setTimeout(r, 20));
+
+  const lList = [1, 3, 5];
+  const lNames = ["L = 1 (LOS)", "L = 3 (Chuẩn)", "L = 5 (Đa đường)"];
+  const t1L = [], t3L = [], effL = [];
+  const pathTbody = document.getElementById("c4PathTbody");
+  pathTbody.innerHTML = "";
+
+  for (let iL = 0; iL < lList.length; iL++) {
+    const L = lList[iL];
+    const Xl_tr = [], yl_tr = [], Xl_te = [], yl_te = [];
+    for (let i = 0; i < 1800; i++) {
+      const ch = generateChannel(Nt, L);
+      const best = exhaustiveSearch(W, ch);
+      const hEst = { re: new Float64Array(Nt), im: new Float64Array(Nt) };
+      for (let n = 0; n < Nt; n++) { hEst.re[n] = ch.re[n] + nStd * randn(); hEst.im[n] = ch.im[n] + nStd * randn(); }
+      const feat = extractFeatures(hEst, Nt);
+      if (i < 1400) { Xl_tr.push(feat); yl_tr.push(best); } else { Xl_te.push(feat); yl_te.push(best); }
+    }
+    const modL = new BeamDNN(2 * Nt, M);
+    for (let ep = 0; ep < 32; ep++) {
+      for (let s = 0; s < 1400; s += 64) modL.trainBatch(Xl_tr.slice(s, s + 64), yl_tr.slice(s, s + 64), 0.004);
+    }
+    let c1 = 0, c3 = 0;
+    for (let i = 0; i < Xl_te.length; i++) {
+      const top = modL.predictTopK(Xl_te[i], 3).indices;
+      if (top[0] === yl_te[i]) c1++;
+      if (top.includes(yl_te[i])) c3++;
+    }
+    const p1 = (c1 / Xl_te.length) * 100, p3 = (c3 / Xl_te.length) * 100;
+    t1L.push(p1); t3L.push(p3);
+
+    let sRE = 0, sRA = 0;
+    for (let tr = 0; tr < 140; tr++) {
+      const H_K = [], bE = [], bA = [];
+      for (let k = 0; k < 4; k++) {
+        const hk = generateChannel(Nt, L);
+        H_K.push(hk); bE.push(exhaustiveSearch(W, hk));
+        const hEst = { re: new Float64Array(Nt), im: new Float64Array(Nt) };
+        for (let n = 0; n < Nt; n++) { hEst.re[n] = hk.re[n] + nStd * randn(); hEst.im[n] = hk.im[n] + nStd * randn(); }
+        bA.push(modL.predictTopK(extractFeatures(hEst, Nt), 1).indices[0]);
+      }
+      sRE += computeMultiUEMetrics(H_K, W, bE, snrDb, 4).sumRate;
+      sRA += computeMultiUEMetrics(H_K, W, bA, snrDb, 4).sumRate;
+    }
+    const aRE = sRE / 140, aRA = sRA / 140, ef = (aRA / aRE) * 100;
+    effL.push(ef);
+
+    pathTbody.innerHTML += `<tr>
+      <td><b>${lNames[iL]}</b></td><td>${p1.toFixed(1)}%</td><td>${p3.toFixed(1)}%</td>
+      <td>${aRE.toFixed(2)}</td><td style="color:#1d4ed8;font-weight:700;">${aRA.toFixed(2)}</td>
+      <td><b>${ef.toFixed(1)}%</b></td>
+    </tr>`;
+  }
+
+  drawBarChart("c4PathChart", {
+    labels: lNames, yMin: 0, yMax: 108, valDecimals: 1, suffix: "%",
+    datasets: [
+      { label: "Top-1 Accuracy (%)", data: t1L, color: "#1d4ed8" },
+      { label: "Top-3 Accuracy (%)", data: t3L, color: "#0f766e" },
+      { label: "Hiệu suất Sum-rate (%)", data: effL, color: "#dc2626" }
+    ]
+  });
+
+  prog.style.width = "100%";
+  status.textContent = "Hoàn tất Trường hợp 4! Đã đánh giá xong tác động của K UE và kênh đa đường L.";
+  btn.disabled = false;
+}
+
+// ============================================================================
+// 5. GẮN SỰ KIỆN TƯƠNG TÁC
+// ============================================================================
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.tab).classList.add("active");
+    if (btn.dataset.tab === "case1") updateCase1Charts(false);
+  });
 });
 
-document.getElementById("runBtn").addEventListener("click", runSimulation);
+document.getElementById("c1Nt").addEventListener("change", () => {
+  updateCase1Charts(false);
+  initArenaUEs(arenaUEs.length || 4);
+});
+document.getElementById("c1Slider").addEventListener("input", () => updateCase1Charts(false));
+document.getElementById("btnCompareNtBeam").addEventListener("click", () => updateCase1Charts(true));
+
+document.getElementById("btnAutoBeam").addEventListener("click", (e) => {
+  if (autoSweepTimer) {
+    clearInterval(autoSweepTimer);
+    autoSweepTimer = null;
+    e.target.textContent = "▶ Quét chùm tia tự động";
+    return;
+  }
+  e.target.textContent = "⏹ Dừng quét tự động";
+  autoSweepTimer = setInterval(() => {
+    const slider = document.getElementById("c1Slider");
+    const max = parseInt(slider.max);
+    slider.value = (parseInt(slider.value) + 1) % (max + 1);
+    updateCase1Charts(false);
+  }, 110);
+});
+
+document.getElementById("btnSweepDemo").addEventListener("click", async () => {
+  const Nt = parseInt(document.getElementById("c1Nt").value) || 64;
+  const sweepCounter = document.getElementById("sweepCounter");
+  const sweepBar = document.getElementById("sweepBar");
+  const aiCounter = document.getElementById("aiLockCounter");
+  const aiBar = document.getElementById("aiLockBar");
+
+  aiCounter.textContent = `1 / 1 bước (Đã khóa ${arenaUEs.length} UE ngay lập tức!)`;
+  aiBar.style.width = "100%";
+
+  for (let m = 0; m < Nt; m++) {
+    arenaSweepBeam = m;
+    sweepCounter.textContent = `${m + 1} / ${Nt} khe thời gian`;
+    sweepBar.style.width = `${Math.round(((m + 1) / Nt) * 100)}%`;
+    await new Promise(r => setTimeout(r, 28));
+  }
+  arenaSweepBeam = -1;
+});
+
+document.getElementById("btnMoveUE").addEventListener("click", () => {
+  const k = parseInt(document.getElementById("c2K").value) || 4;
+  initArenaUEs(k);
+});
+
+document.getElementById("btnToggleWalk").addEventListener("click", (e) => {
+  arenaWalk = !arenaWalk;
+  e.target.textContent = arenaWalk ? "⏸ Tạm dừng UE di chuyển" : "🚶 Bật/Tắt UE di chuyển";
+});
+
+document.getElementById("btnRunCase2").addEventListener("click", runCase2);
+document.getElementById("btnTestSingleUE").addEventListener("click", testSingleUEInference);
+document.getElementById("btnRunCase3").addEventListener("click", runCase3);
+document.getElementById("btnRunCase4").addEventListener("click", runCase4);
+
 window.addEventListener("DOMContentLoaded", () => {
-  renderBeamPattern(64, 8);
+  initArenaUEs(4);
+  animateArena();
+  updateCase1Charts(false);
 });
 </script>
 </body>
