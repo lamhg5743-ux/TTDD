@@ -180,15 +180,6 @@
     .m-pill .t { font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
     .m-pill .v { font-size: 1.25rem; font-weight: 800; color: var(--primary-dark); margin: 3px 0; }
     .m-pill .s { font-size: 0.76rem; color: #475569; }
-    .hint-note {
-      font-size: 0.82rem;
-      color: #475569;
-      background: #eff6ff;
-      border-left: 3px solid var(--primary);
-      padding: 8px 12px;
-      border-radius: 6px;
-      margin-top: 10px;
-    }
   </style>
 </head>
 <body>
@@ -338,8 +329,8 @@
       <div class="ctrl-strip">
         <div class="ctrl-item" style="flex:1; min-width:240px;">
           <label for="c3Angle">Góc phương vị UE mục tiêu:</label>
-          <input type="range" id="c3Angle" min="-60" max="60" value="18" style="flex:1;" />
-          <span id="c3AngleTxt" style="font-weight:800; color:#1d4ed8; min-width:60px;">+18°</span>
+          <input type="range" id="c3Angle" min="-60" max="60" step="0.1" value="18" style="flex:1;" />
+          <span id="c3AngleTxt" style="font-weight:800; color:#1d4ed8; min-width:65px;">+18.0°</span>
         </div>
         <div class="ctrl-item">
           <span style="font-size:0.83rem; color:#475569;">• Vòng đỏ: <b>UE mục tiêu</b> | Vòng vàng: <b>UE lân cận</b> (kiểm tra mức tràn nhiễu búp sóng)</span>
@@ -384,7 +375,7 @@
   <div id="case4" class="tab-pane">
     <div class="card">
       <div class="card-top">
-        <h2>Trường hợp 4: Sa bàn Đô thị Tương tác Kéo-Thả (Mật độ K UE & Đa đường L Paths)</h2>
+        <h2>Trường hợp 4: Sa bàn Đô thị Tương tác Kéo-Thả (Mật độ K UE & Đa tia phản xạ L Paths)</h2>
         <div class="btn-row">
           <button id="c4SpreadBtn" class="act b-teal">✨ Tách đều góc các UE (Giảm nhiễu)</button>
           <button id="c4ClusterBtn" class="act b-amber">⚠️ Dồn cụm UE (Gây nhiễu đồng kênh)</button>
@@ -441,13 +432,6 @@
 // ============================================================================
 // HÀM TOÁN HỌC CƠ SỞ MASSIVE MIMO & DNN
 // ============================================================================
-function randn() {
-  let u = 0, v = 0;
-  while (u === 0) u = Math.random();
-  while (v === 0) v = Math.random();
-  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
-}
-
 function steeringVector(Nt, theta) {
   const re = new Float64Array(Nt), im = new Float64Array(Nt);
   const s = 1.0 / Math.sqrt(Nt), sinT = Math.sin(theta);
@@ -524,7 +508,6 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
 // ============================================================================
 // TRƯỜNG HỢP 1: MÔ PHỎNG SÓNG ĐIỆN TỪ & MẢNG ANTEN PHA ULA
 // ============================================================================
-let c1Auto = false;
 let c1ShowRipples = true;
 let c1AutoTimer = null;
 
@@ -573,7 +556,6 @@ function renderCase1() {
   const bx = w * 0.5, by = h * 0.80;
   const maxR = Math.min(w * 0.46, h * 0.72);
 
-  // Lưới tọa độ cực không gian
   for (let rFrac of [0.33, 0.66, 1.0]) {
     ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
     ctx.beginPath(); ctx.arc(bx, by, maxR * rFrac, Math.PI, 2 * Math.PI); ctx.stroke();
@@ -588,13 +570,11 @@ function renderCase1() {
     }
   }
 
-  // Số phần tử hiển thị tượng trưng trên mảng ULA (16, 24, 32 phần tử)
   const visN = Nt === 32 ? 16 : (Nt === 64 ? 24 : 32);
   const arraySpan = Math.min(w * 0.55, 420);
   const dx = arraySpan / (visN - 1);
   const startX = bx - arraySpan / 2;
 
-  // 1. Gợn sóng cầu Huygens từ từng phần tử anten (mô phỏng giao thoa)
   if (c1ShowRipples) {
     const waveSpeed = globalTime * 55;
     const wavelengthPx = 28;
@@ -613,7 +593,6 @@ function renderCase1() {
     }
   }
 
-  // 2. Búp sóng giao thoa tăng cường (Main Lobe + Side Lobes thực tế)
   const W = createDFTCodebook(Nt, Nt);
   const beamAng = targetTheta - Math.PI / 2;
   const beamGrad = ctx.createRadialGradient(bx, by, 5, bx, by, maxR);
@@ -637,7 +616,6 @@ function renderCase1() {
   ctx.lineWidth = 1.6;
   ctx.stroke();
 
-  // Mặt sóng phẳng di chuyển dọc theo trục búp sóng chính
   const frontSpacing = 26;
   const frontShift = (globalTime * 55) % frontSpacing;
   const perpAng = beamAng + Math.PI / 2;
@@ -654,7 +632,6 @@ function renderCase1() {
     ctx.stroke();
   }
 
-  // 3. Thanh đế mảng anten & các bộ dịch pha điện tử
   ctx.fillStyle = "#1e293b";
   ctx.fillRect(startX - 14, by - 4, arraySpan + 28, 12);
 
@@ -664,11 +641,9 @@ function renderCase1() {
     const normPhase = ((phase % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
     const barH = 8 + (normPhase / (2 * Math.PI)) * 26;
 
-    // Cột chỉ thị góc pha tại mỗi anten
     ctx.fillStyle = `hsl(${190 + (normPhase / (2 * Math.PI)) * 120}, 85%, 60%)`;
     ctx.fillRect(ex - 2.5, by + 12, 5, barH);
 
-    // Chấn tử anten
     ctx.fillStyle = "#f8fafc";
     ctx.beginPath(); ctx.arc(ex, by, 3.2, 0, Math.PI * 2); ctx.fill();
   }
@@ -735,7 +710,6 @@ document.getElementById("c2TrainBtn").addEventListener("click", async (e) => {
 });
 
 function renderCase2() {
-  // 1. Vẽ mạng DNN phát xung
   const c1 = setupCanvas("c2DnnCanvas");
   if (c1) {
     const { ctx, w, h } = c1;
@@ -760,7 +734,6 @@ function renderCase2() {
       coords.push(layerPts);
     }
 
-    // Dây liên kết & xung tín hiệu chạy qua các tầng
     for (let l = 0; l < 3; l++) {
       for (let i = 0; i < coords[l].length; i++) {
         for (let j = 0; j < coords[l + 1].length; j++) {
@@ -773,7 +746,6 @@ function renderCase2() {
           ctx.lineWidth = (l === 2 && j === 3) ? 1.8 : 0.8;
           ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
 
-          // Hạt xung dữ liệu di chuyển theo từng tầng
           const segStart = l / 3, segEnd = (l + 1) / 3;
           if (c2PulsePhase >= segStart && c2PulsePhase <= segEnd && strength > 0.35) {
             const t = (c2PulsePhase - segStart) * 3;
@@ -786,7 +758,6 @@ function renderCase2() {
       }
     }
 
-    // Vẽ các nơ-ron
     for (let l = 0; l < 4; l++) {
       coords[l].forEach((pt, idx) => {
         const isWinner = (l === 3 && idx === 3);
@@ -809,7 +780,6 @@ function renderCase2() {
     }
   }
 
-  // 2. Vẽ chòm sao tín hiệu 16-QAM & Dòng gói tin 5G NR
   const c2 = setupCanvas("c2QamCanvas");
   if (c2) {
     const { ctx, w, h } = c2;
@@ -819,7 +789,6 @@ function renderCase2() {
     ctx.fillStyle = "#f8fafc"; ctx.font = "bold 12px Segoe UI, sans-serif"; ctx.textAlign = "left";
     ctx.fillText("Chất lượng Chòm sao 16-QAM & Khung truyền dẫn 5G NR", 14, 22);
 
-    // Chòm sao 16-QAM bên trái (AI Beamforming) vs bên phải (Không tối ưu)
     const boxSize = Math.min(w * 0.42, 165);
     const centers = [
       { cx: w * 0.26, cy: 132, title: "AI Beamforming (16-QAM)", noise: Math.max(2.2, 16 - snr * 0.65), col: "#34d399" },
@@ -855,12 +824,10 @@ function renderCase2() {
       }
     });
 
-    // Thanh so sánh khe thời gian 5G NR ở nửa dưới
     const yBase = 248;
     ctx.fillStyle = "#e2e8f0"; ctx.font = "bold 11px Segoe UI, sans-serif"; ctx.textAlign = "left";
     ctx.fillText("So sánh sử dụng Khe thời gian Khung 5G NR (64 khe):", 16, yBase);
 
-    // Hàng 1: Vét cạn tốn 64 khe quét
     const barX = 16, barW = w - 32;
     ctx.fillStyle = "#94a3b8"; ctx.font = "10.5px Segoe UI, sans-serif";
     ctx.fillText("Tìm kiếm vét cạn: Tốn 64 khe quét chùm tia mới bắt đầu truyền dữ liệu", barX, yBase + 20);
@@ -869,13 +836,11 @@ function renderCase2() {
     ctx.fillText("64 khe quét tuần tự (Overhead 98.4%)", barX + 8, yBase + 38);
     ctx.fillStyle = "#3b82f6"; ctx.fillRect(barX + barW * 0.78 + 2, yBase + 26, barW * 0.22 - 2, 16);
 
-    // Hàng 2: AI tốn 1 khe suy luận, 63 khe truyền gói tin tốc độ cao
     ctx.fillStyle = "#94a3b8"; ctx.font = "10.5px Segoe UI, sans-serif";
     ctx.fillText("AI (DNN): Khóa beam ở khe #1 → Truyền dữ liệu ngay lập tức ở 63 khe còn lại", barX, yBase + 62);
     ctx.fillStyle = "#10b981"; ctx.fillRect(barX, yBase + 68, 14, 16);
     ctx.fillStyle = "#1d4ed8"; ctx.fillRect(barX + 16, yBase + 68, barW - 16, 16);
 
-    // Các gói tin chạy liên tục trên thanh AI
     const pktShift = (globalTime * 90) % 36;
     ctx.fillStyle = "#93c5fd";
     for (let px = barX + 20 + pktShift; px < barX + barW - 18; px += 36) {
@@ -889,29 +854,33 @@ function renderCase2() {
 // ============================================================================
 let c3Walk = false;
 let c3WalkDir = 1;
+let c3AngleDeg = 18.0;
 
 document.getElementById("c3Angle").addEventListener("input", (e) => {
-  document.getElementById("c3AngleTxt").textContent = `${e.target.value >= 0 ? "+" : ""}${e.target.value}°`;
+  c3AngleDeg = parseFloat(e.target.value);
+  document.getElementById("c3AngleTxt").textContent = `${c3AngleDeg >= 0 ? "+" : ""}${c3AngleDeg.toFixed(1)}°`;
 });
 document.getElementById("c3WalkBtn").addEventListener("click", (e) => {
   c3Walk = !c3Walk;
   e.target.textContent = c3Walk ? "⏸ Dừng UE di chuyển" : "🚶 Bật/Tắt UE di chuyển đồng bộ";
+  e.target.className = c3Walk ? "act b-amber" : "act b-blue";
 });
 document.getElementById("c3RandBtn").addEventListener("click", () => {
-  const s = document.getElementById("c3Angle");
-  s.value = Math.round((Math.random() - 0.5) * 100);
-  document.getElementById("c3AngleTxt").textContent = `${s.value >= 0 ? "+" : ""}${s.value}°`;
+  c3AngleDeg = Math.round((Math.random() - 0.5) * 100);
+  document.getElementById("c3Angle").value = c3AngleDeg;
+  document.getElementById("c3AngleTxt").textContent = `${c3AngleDeg >= 0 ? "+" : ""}${c3AngleDeg.toFixed(1)}°`;
 });
 
 function renderCase3() {
   const s = document.getElementById("c3Angle");
   if (c3Walk) {
-    let val = parseFloat(s.value) + c3WalkDir * 0.35;
-    if (val > 58 || val < -58) c3WalkDir *= -1;
-    s.value = val.toFixed(1);
-    document.getElementById("c3AngleTxt").textContent = `${val >= 0 ? "+" : ""}${Math.round(val)}°`;
+    c3AngleDeg += c3WalkDir * 0.55;
+    if (c3AngleDeg >= 58) { c3AngleDeg = 58; c3WalkDir = -1; }
+    if (c3AngleDeg <= -58) { c3AngleDeg = -58; c3WalkDir = 1; }
+    s.value = c3AngleDeg.toFixed(1);
+    document.getElementById("c3AngleTxt").textContent = `${c3AngleDeg >= 0 ? "+" : ""}${c3AngleDeg.toFixed(1)}°`;
   }
-  const ueDeg = parseFloat(s.value);
+  const ueDeg = c3AngleDeg;
   const ueRad = ueDeg * Math.PI / 180;
   const neighborDeg = ueDeg > 0 ? ueDeg - 12 : ueDeg + 12;
   const neighborRad = neighborDeg * Math.PI / 180;
@@ -933,13 +902,11 @@ function renderCase3() {
     const W = createDFTCodebook(cfg.Nt, cfg.Nt);
     const bestM = angleRadToNearestBeam(ueRad, cfg.Nt);
 
-    // Vòng cung radar
     [0.45, 0.85].forEach(f => {
       ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
       ctx.beginPath(); ctx.arc(bx, by, maxR * f, Math.PI, 2 * Math.PI); ctx.stroke();
     });
 
-    // Vẽ hình dạng búp sóng thực của Nt anten
     ctx.beginPath();
     ctx.moveTo(bx, by);
     for (let deg = -80; deg <= 80; deg += 0.5) {
@@ -954,7 +921,6 @@ function renderCase3() {
     ctx.fill();
     ctx.strokeStyle = cfg.color; ctx.lineWidth = 1.6; ctx.stroke();
 
-    // UE mục tiêu (đỏ)
     const uAng = ueRad - Math.PI / 2;
     const ux = bx + maxR * 0.72 * Math.cos(uAng), uy = by + maxR * 0.72 * Math.sin(uAng);
     ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(ux, uy, 6, 0, Math.PI * 2); ctx.fill();
@@ -962,7 +928,6 @@ function renderCase3() {
     ctx.fillStyle = "#fff"; ctx.font = "bold 10px Segoe UI, sans-serif"; ctx.textAlign = "center";
     ctx.fillText(`UE Mục tiêu`, ux, uy - 14);
 
-    // UE lân cận (vàng - kiểm tra rò nhiễu)
     const nAng = neighborRad - Math.PI / 2;
     const nx = bx + maxR * 0.72 * Math.cos(nAng), ny = by + maxR * 0.72 * Math.sin(nAng);
     const leakGain = beamGain(W[bestM], steeringVector(cfg.Nt, neighborRad));
@@ -970,7 +935,6 @@ function renderCase3() {
     ctx.fillStyle = leakGain > 0.08 ? "#fca5a5" : "#94a3b8"; ctx.font = "9.5px Segoe UI, sans-serif";
     ctx.fillText(leakGain > 0.08 ? "Bị tràn nhiễu!" : "An toàn", nx, ny - 10);
 
-    // Nhãn thông tin trên cùng
     ctx.fillStyle = cfg.color; ctx.font = "bold 12.5px Segoe UI, sans-serif"; ctx.textAlign = "left";
     ctx.fillText(`BS ${cfg.Nt} Anten (Beam #${bestM})`, 12, 22);
     ctx.fillStyle = "#cbd5e1"; ctx.font = "11px Segoe UI, sans-serif";
@@ -1020,7 +984,7 @@ function updateC4Metrics() {
   const Nt = 64, K = c4UEs.length, L = parseInt(document.getElementById("c4L").value);
   const W = createDFTCodebook(Nt, Nt);
   const beams = c4UEs.map(u => angleRadToNearestBeam(u.theta, Nt));
-  const P_k = 10.0 / K; // SNR = 10 dB
+  const P_k = 10.0 / K;
   let sumSinr = 0, sumRate = 0, maxInterf = 0;
 
   for (let k = 0; k < K; k++) {
@@ -1085,13 +1049,11 @@ function renderCase4() {
 
   ctx.fillStyle = "#070b14"; ctx.fillRect(0, 0, w, h);
 
-  // Vòng phủ sóng
   [0.35, 0.68, 1.0].forEach(f => {
     ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
     ctx.beginPath(); ctx.arc(bx, by, maxR * f, Math.PI, 2 * Math.PI); ctx.stroke();
   });
 
-  // Vẽ các tòa nhà phản xạ trong đô thị
   const bCenters = urbanBuildings.map(b => {
     const x = b.rx * w, y = b.ry * h, bw = b.rw * w, bh = b.rh * h;
     ctx.fillStyle = "#1e293b";
@@ -1104,15 +1066,13 @@ function renderCase4() {
     return { cx: x + bw / 2, cy: y + bh / 2 };
   });
 
-  // Tính tọa độ từng UE và kiểm tra xung đột nhiễu đồng kênh
   const beams = c4UEs.map(u => angleRadToNearestBeam(u.theta, Nt));
-  c4UEs.forEach((u, idx) => {
+  c4UEs.forEach((u) => {
     const ang = u.theta - Math.PI / 2;
     u.px = bx + maxR * u.dist * Math.cos(ang);
     u.py = by + maxR * u.dist * Math.sin(ang);
   });
 
-  // Vẽ vùng cảnh báo nhiễu đỏ nếu 2 UE có góc quá gần nhau (< 7 độ)
   for (let i = 0; i < c4UEs.length; i++) {
     for (let j = i + 1; j < c4UEs.length; j++) {
       const diffDeg = Math.abs(c4UEs[i].theta - c4UEs[j].theta) * 180 / Math.PI;
@@ -1128,7 +1088,6 @@ function renderCase4() {
     }
   }
 
-  // Vẽ búp sóng AI, tia LOS và tia phản xạ NLOS qua tòa nhà
   c4UEs.forEach((u, idx) => {
     const bAng = beamIdxToAngleRad(beams[idx], Nt) - Math.PI / 2;
     const lobeW = 0.045;
@@ -1139,11 +1098,9 @@ function renderCase4() {
     ctx.arc(bx, by, maxR * u.dist * 1.05, bAng - lobeW, bAng + lobeW);
     ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
 
-    // Tia truyền thẳng LOS (xanh lá)
     ctx.strokeStyle = "rgba(52, 211, 153, 0.78)"; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(u.px, u.py); ctx.stroke();
 
-    // Tia phản xạ NLOS bật nảy từ các tòa nhà (cam đứt nét)
     const numReflect = L === 1 ? 0 : (L === 3 ? 2 : 4);
     for (let r = 0; r < numReflect; r++) {
       const bld = bCenters[(idx + r) % bCenters.length];
@@ -1154,7 +1111,6 @@ function renderCase4() {
       ctx.setLineDash([]);
     }
 
-    // Điểm UE kéo-thả
     ctx.fillStyle = u.color;
     ctx.beginPath(); ctx.arc(u.px, u.py, 7.5, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.6; ctx.stroke();
@@ -1162,14 +1118,13 @@ function renderCase4() {
     ctx.fillText(`UE#${u.id} [Beam #${beams[idx]}]`, u.px, u.py - 12);
   });
 
-  // Trạm gốc BS
   ctx.fillStyle = "#38bdf8"; ctx.fillRect(bx - 24, by - 5, 48, 10);
   ctx.fillStyle = "#ffffff"; ctx.font = "bold 11px Segoe UI, sans-serif"; ctx.textAlign = "center";
   ctx.fillText(`Trạm gốc BS (64 anten) • K = ${c4UEs.length} UE • L = ${L} tia`, bx, by + 18);
 }
 
 // ============================================================================
-// VÒNG LẶP HOẠT HỌA CHUNG (CHỈ VẼ TAB ĐANG MỞ ĐỂ TỐI ƯU HIỆU NĂNG)
+// VÒNG LẶP HOẠT HỌA CHUNG
 // ============================================================================
 function mainLoop() {
   globalTime += 0.016;
