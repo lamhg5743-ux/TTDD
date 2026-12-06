@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Đề tài 6: AI Tối ưu Beamforming cho Massive MIMO 5G</title>
+  <title>Đề tài 6: AI Tối ưu Beamforming cho Massive MIMO 5G Đô Thị</title>
   <style>
     :root {
       --bg: #070d19;
@@ -74,7 +74,7 @@
       justify-content: space-between;
       align-items: center;
     }
-    .control-group { margin-bottom: 12px; }
+    .control-group { margin-bottom: 11px; }
     .control-group label {
       display: flex;
       justify-content: space-between;
@@ -94,11 +94,11 @@
     }
     .btn {
       width: 100%;
-      padding: 9px 12px;
+      padding: 8px 12px;
       border: none;
       border-radius: 8px;
       font-weight: 600;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       cursor: pointer;
       transition: 0.18s;
       margin-bottom: 7px;
@@ -121,11 +121,11 @@
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
       gap: 6px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .btn-preset {
       padding: 6px 4px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       background: #0b1324;
       color: #cbd5e1;
       border: 1px solid #283548;
@@ -153,7 +153,7 @@
     .kpi-sub { font-size: 0.74rem; color: var(--success); margin-top: 2px; }
     .viz-grid {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: 1.18fr 0.82fr;
       gap: 14px;
     }
     @media (max-width: 1050px) {
@@ -167,14 +167,14 @@
       border: 1px solid #1e293b;
       display: block;
     }
-    #cvSpace { cursor: grab; height: 320px; }
+    #cvSpace { cursor: grab; height: 340px; }
     #cvSpace:active { cursor: grabbing; }
     .status-bar {
-      font-size: 0.79rem;
+      font-size: 0.78rem;
       color: var(--warn);
       background: rgba(245, 158, 11, 0.1);
       border: 1px solid rgba(245, 158, 11, 0.3);
-      padding: 8px 10px;
+      padding: 7px 10px;
       border-radius: 8px;
       margin-top: 6px;
     }
@@ -182,20 +182,21 @@
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--muted);
       margin-top: 7px;
     }
     .legend span { display: inline-flex; align-items: center; gap: 5px; }
     .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .sq { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
     .ue-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.77rem;
-      margin-top: 10px;
+      font-size: 0.76rem;
+      margin-top: 8px;
     }
     .ue-table th, .ue-table td {
-      padding: 5px 6px;
+      padding: 5px 5px;
       border-bottom: 1px solid #1e293b;
       text-align: left;
     }
@@ -203,6 +204,22 @@
     .ue-row { cursor: pointer; }
     .ue-row:hover { background: rgba(56, 189, 248, 0.08); }
     .ue-row.selected { background: rgba(56, 189, 248, 0.16); }
+    .tag-los {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .tag-nlos {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -210,25 +227,25 @@
 <header>
   <div>
     <h1>Đề tài 6: AI Tối ưu Beamforming cho Massive MIMO 5G</h1>
-    <p>Mô phỏng đa người dùng (MU-MIMO) • Kênh đa tia Saleh-Valenzuela • DFT Codebook & DNN Beam Selection</p>
+    <p>Môi trường đô thị 5G NR • Vật cản tòa nhà (LoS/NLoS Blockage) • DFT Codebook & DNN Beam Selection</p>
   </div>
   <div class="badge-group">
-    <span class="badge">5G NR mmWave / Sub-6GHz</span>
-    <span class="badge">Kéo-thả UE trực tiếp trên bản đồ</span>
+    <span class="badge">5G Urban Micro/Macro Cell</span>
+    <span class="badge">Kéo UE vào sau tòa nhà để thử NLoS</span>
   </div>
 </header>
 
 <div class="layout">
   <!-- BẢNG ĐIỀU KHIỂN -->
   <aside class="card">
-    <h2>Cấu hình hệ thống & Kịch bản</h2>
+    <h2>Cấu hình hệ thống & Đô thị</h2>
 
     <div class="control-group">
-      <label>Số anten trạm gốc BS (M): <span id="lblM">64</span></label>
+      <label>Số anten trạm gốc chính (M): <span id="lblM">64</span></label>
       <select id="selM">
-        <option value="32">32 anten (Búp sóng rộng - 32 Beams)</option>
-        <option value="64" selected>64 anten (Chuẩn 5G - 64 Beams)</option>
-        <option value="128">128 anten (Búp siêu hẹp - 128 Beams)</option>
+        <option value="32">32 anten (ULA - 32 DFT Beams)</option>
+        <option value="64" selected>64 anten (ULA - 64 DFT Beams)</option>
+        <option value="128">128 anten (ULA - 128 DFT Beams)</option>
       </select>
     </div>
 
@@ -238,39 +255,40 @@
     </div>
 
     <div class="control-group">
-      <label>Tỷ số tín hiệu/nhiễu SNR: <span id="lblSNR">10 dB</span></label>
-      <input type="range" id="rngSNR" min="-10" max="25" step="5" value="10" />
+      <label>Tỷ số tín hiệu/nhiễu SNR: <span id="lblSNR">12 dB</span></label>
+      <input type="range" id="rngSNR" min="-10" max="25" step="5" value="12" />
     </div>
 
     <div class="control-group">
-      <label>Số đường đa tia (Multipath): <span id="lblPaths">4</span></label>
-      <input type="range" id="rngPaths" min="1" max="6" value="4" />
+      <label>Số tia đa đường (Multipath): <span id="lblPaths">4</span></label>
+      <input type="range" id="rngPaths" min="2" max="6" value="4" />
     </div>
 
     <div class="control-group">
-      <label>Kịch bản mô phỏng nhanh:</label>
+      <label>Kịch bản đô thị mẫu:</label>
       <div class="preset-grid">
-        <button class="btn-preset" id="preSpread">Phân tách góc</button>
-        <button class="btn-preset" id="preMobile">UE di động</button>
+        <button class="btn-preset" id="preUrban">Đô thị chuẩn</button>
+        <button class="btn-preset" id="preShadow">Che khuất NLoS</button>
         <button class="btn-preset" id="preCross">Giao thoa gần</button>
       </div>
     </div>
 
-    <button class="btn btn-primary" id="btnRun">▶ Huấn luyện lại DNN & Quét SNR</button>
-    <button class="btn btn-secondary active" id="btnMove">⏸ Đang mô phỏng UE di chuyển (Bật)</button>
-    <button class="btn btn-secondary" id="btnNewScene">↻ Ngẫu nhiên hóa vị trí UE</button>
+    <button class="btn btn-primary" id="btnRun">▶ Huấn luyện DNN & Quét SNR</button>
+    <button class="btn btn-secondary active" id="btnObstacles">🏢 Vật cản tòa nhà & Trạm phụ (Bật)</button>
+    <button class="btn btn-secondary active" id="btnMove">⏸ UE di chuyển trong đô thị (Bật)</button>
+    <button class="btn btn-secondary" id="btnNewMap">↻ Tạo mặt bằng tòa nhà & UE mới</button>
 
     <div class="status-bar" id="statusBox">
-      Đang khởi tạo mạng DNN và trường sóng 5G...
+      Đang khởi tạo mạng DNN và bản đồ trạm 5G đô thị...
     </div>
 
-    <!-- BẢNG TRẠNG THÁI TỪNG UE THỜI GIAN THỰC -->
+    <!-- BẢNG TRẠNG THÁI TỪNG UE -->
     <table class="ue-table">
       <thead>
         <tr>
           <th>UE</th>
-          <th>Góc AoA</th>
-          <th>Beam AI / Vét cạn</th>
+          <th>Trạng thái</th>
+          <th>Beam AI/VC</th>
           <th>SINR</th>
         </tr>
       </thead>
@@ -304,18 +322,18 @@
     </div>
 
     <div class="viz-grid">
-      <!-- BIỂU ĐỒ 1: TRƯỜNG SÓNG KHÔNG GIAN & MÔ PHỎNG NGƯỜI DÙNG -->
+      <!-- BIỂU ĐỒ 1: BẢN ĐỒ ĐÔ THỊ 5G, TÒA NHÀ, TRẠM & QUỸ ĐẠO UE -->
       <div class="card">
         <h2>
-          <span>1. Trường sóng 5G & Quỹ đạo UE thời gian thực</span>
-          <span style="font-size:0.74rem; color:#94a3b8; text-transform:none;">(Kéo UE bằng chuột để thử)</span>
+          <span>1. Bản đồ truyền sóng 5G đô thị, Tòa nhà & Trạm</span>
+          <span style="font-size:0.73rem; color:#94a3b8; text-transform:none;">(Kéo UE sau tòa nhà để xem bẻ búp sóng)</span>
         </h2>
         <canvas id="cvSpace"></canvas>
         <div class="legend">
-          <span><i class="dot" style="background:#38bdf8"></i>Búp sóng chính & Sóng mang</span>
-          <span><i class="dot" style="background:#10b981"></i>UE tín hiệu tốt</span>
-          <span><i class="dot" style="background:#f59e0b"></i>Tia đa đường NLoS</span>
-          <span><i class="dot" style="background:#f43f5e"></i>Nhiễu giao thoa đồng kênh</span>
+          <span><i class="sq" style="background:#334155; border:1px solid #64748b"></i>Tòa nhà vật cản</span>
+          <span><i class="dot" style="background:#38bdf8"></i>Búp sóng chính</span>
+          <span><i class="dot" style="background:#f59e0b"></i>Tia phản xạ NLoS qua tòa nhà</span>
+          <span><i class="dot" style="background:#a855f7"></i>Trạm gNodeB lân cận</span>
         </div>
       </div>
 
@@ -328,7 +346,7 @@
         <div class="legend">
           <span><i class="dot" style="background:#f43f5e"></i>Beam DNN chọn</span>
           <span><i class="dot" style="background:#38bdf8"></i>Beam tối ưu vét cạn</span>
-          <span><i class="dot" style="background:#10b981"></i>Góc đến thực tế (AoA)</span>
+          <span><i class="dot" style="background:#10b981"></i>Góc tia mạnh nhất</span>
         </div>
       </div>
 
@@ -358,7 +376,7 @@
 
 <script>
 // ============================================================================
-// 1. TOÁN HỌC MẢNG ANTEN ULA, DFT CODEBOOK & KÊNH SALEH-VALENZUELA
+// 1. TOÁN HỌC MẢNG ANTEN ULA, DFT CODEBOOK & HÌNH HỌC CHE KHUẤT TÒA NHÀ
 // ============================================================================
 function randn() {
   let u = 0, v = 0;
@@ -396,42 +414,105 @@ function getSteeringVector(M, theta) {
   return { re, im };
 }
 
-function generateSingleChannel(M, numPaths, fixedTheta = null, fixedNlos = null) {
+// Kiểm tra đoạn thẳng AB có cắt hình chữ nhật (tòa nhà) hay không
+function segmentIntersectsRect(x1, y1, x2, y2, rx, ry, rw, rh) {
+  function ccw(ax, ay, bx, by, cx, cy) {
+    return (cy - ay) * (bx - ax) > (by - ay) * (cx - ax);
+  }
+  function intersect(ax, ay, bx, by, cx, cy, dx, dy) {
+    return (ccw(ax, ay, cx, cy, dx, dy) !== ccw(bx, by, cx, cy, dx, dy)) &&
+           (ccw(ax, ay, bx, by, cx, cy) !== ccw(ax, ay, bx, by, dx, dy));
+  }
+  // Điểm nằm trong hình chữ nhật
+  if (x2 >= rx && x2 <= rx + rw && y2 >= ry && y2 <= ry + rh) return true;
+  return intersect(x1, y1, x2, y2, rx, ry, rx + rw, ry) ||
+         intersect(x1, y1, x2, y2, rx + rw, ry, rx + rw, ry + rh) ||
+         intersect(x1, y1, x2, y2, rx + rw, ry + rh, rx, ry + rh) ||
+         intersect(x1, y1, x2, y2, rx, ry + rh, rx, ry);
+}
+
+// Sinh kênh Saleh-Valenzuela có xét vật cản tòa nhà (LoS Blockage & Reflection)
+function generateUrbanChannel(M, numPaths, thetaLos, distNorm, obstaclesEnabled, buildings) {
   const hRe = new Float64Array(M);
   const hIm = new Float64Array(M);
-  const thetaLos = fixedTheta !== null ? fixedTheta : (Math.random() - 0.5) * (2 * Math.PI / 3);
-  const nlosAngles = fixedNlos ? [...fixedNlos] : [];
 
-  // Tia chủ đạo LoS (giữ pha ổn định khi UE di chuyển mượt)
+  // Tọa độ chuẩn hóa: BS ở (0, 0), UE ở (sin(theta)*dist, cos(theta)*dist)
+  const ux = Math.sin(thetaLos) * distNorm;
+  const uy = Math.cos(thetaLos) * distNorm;
+
+  let isBlocked = false;
+  let blockingBuilding = null;
+  if (obstaclesEnabled && buildings) {
+    for (const b of buildings) {
+      if (segmentIntersectsRect(0, 0, ux, uy, b.nx, b.ny, b.nw, b.nh)) {
+        isBlocked = true;
+        blockingBuilding = b;
+        break;
+      }
+    }
+  }
+
+  // Hệ số suy hao tia LoS: nếu bị tòa nhà che khuất thì suy giảm mạnh (còn 0.14)
+  const losGain = isBlocked ? 0.14 : 1.0;
   const svLos = getSteeringVector(M, thetaLos);
   for (let m = 0; m < M; m++) {
-    hRe[m] += svLos.re[m];
-    hIm[m] += svLos.im[m];
+    hRe[m] += losGain * svLos.re[m];
+    hIm[m] += losGain * svLos.im[m];
   }
 
-  // Các tia phản xạ đa đường NLoS
-  for (let p = 1; p < numPaths; p++) {
-    let thNlos;
-    if (fixedNlos && fixedNlos[p - 1] !== undefined) {
-      thNlos = fixedNlos[p - 1];
-    } else {
-      thNlos = (Math.random() - 0.5) * (Math.PI * 0.85);
-      nlosAngles.push(thNlos);
-    }
-    const sv = getSteeringVector(M, thNlos);
-    const weight = 0.24 / Math.sqrt(p);
-    for (let m = 0; m < M; m++) {
-      hRe[m] += weight * sv.re[m];
-      hIm[m] += weight * sv.im[m];
+  // Các tia phản xạ đa đường (NLoS) dội từ bề mặt các tòa nhà xung quanh
+  const activeReflections = [];
+  if (obstaclesEnabled && buildings && buildings.length > 0) {
+    buildings.forEach((b, idx) => {
+      if (b === blockingBuilding) return;
+      // Điểm phản xạ trên cạnh tòa nhà hướng về phía UE
+      const refX = b.nx + b.nw * 0.5;
+      const refY = b.ny + b.nh * 0.5;
+      const refAngle = Math.atan2(refX, Math.max(0.08, refY));
+      const refDist = Math.hypot(refX, refY);
+      // Nếu đường phản xạ không bị tòa nhà khác chặn
+      const svRef = getSteeringVector(M, refAngle);
+      // Khi LoS bị che, tia phản xạ trở thành đường dẫn chủ đạo giúp DNN bẻ búp sóng
+      const refGain = isBlocked ? (0.78 / (1 + idx * 0.25)) : (0.25 / (1 + idx * 0.3));
+      for (let m = 0; m < M; m++) {
+        hRe[m] += refGain * svRef.re[m];
+        hIm[m] += refGain * svRef.im[m];
+      }
+      activeReflections.push({ refX, refY, refAngle, refDist, refGain });
+    });
+  } else {
+    // Tia tán xạ môi trường mặc định
+    for (let p = 1; p < numPaths; p++) {
+      const thNlos = thetaLos + (p % 2 === 0 ? 1 : -1) * (0.28 + 0.14 * p);
+      const clampedNlos = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, thNlos));
+      const sv = getSteeringVector(M, clampedNlos);
+      const w = 0.22 / Math.sqrt(p);
+      for (let m = 0; m < M; m++) {
+        hRe[m] += w * sv.re[m];
+        hIm[m] += w * sv.im[m];
+      }
+      activeReflections.push({
+        refX: Math.sin(clampedNlos) * 0.45,
+        refY: Math.cos(clampedNlos) * 0.45,
+        refAngle: clampedNlos,
+        refGain: w
+      });
     }
   }
-  return { hRe, hIm, thetaLos, nlosAngles };
+
+  // Xác định góc tia mạnh nhất để hiển thị trên Beam Pattern
+  let dominantAngle = thetaLos;
+  if (isBlocked && activeReflections.length > 0) {
+    activeReflections.sort((a, b) => b.refGain - a.refGain);
+    dominantAngle = activeReflections[0].refAngle;
+  }
+
+  return { hRe, hIm, thetaLos, isBlocked, blockingBuilding, activeReflections, dominantAngle };
 }
 
 function exhaustiveSearch(hRe, hIm, cb) {
   const M = cb.M;
-  let bestIdx = 0;
-  let maxGain = -1;
+  let bestIdx = 0, maxGain = -1;
   for (let b = 0; b < M; b++) {
     let dotRe = 0, dotIm = 0;
     const wRe = cb.re[b], wIm = cb.im[b];
@@ -540,7 +621,7 @@ class BeamDNN {
 }
 
 // ============================================================================
-// 3. QUẢN LÝ NGƯỜI DÙNG (UE), QUỸ ĐẠO & NHIỄU GIAO THOA ĐA NGƯỜI DÙNG
+// 3. QUẢN LÝ MẶT BẰNG ĐÔ THỊ (TÒA NHÀ, TRẠM PHỤ) & NGƯỜI DÙNG (UE)
 // ============================================================================
 const UE_TYPES = [
   { icon: "📱", label: "5G Phone" },
@@ -552,10 +633,13 @@ const UE_TYPES = [
 let state = {
   M: 64,
   K: 4,
-  snrDb: 10,
+  snrDb: 12,
   numPaths: 4,
   cb: null,
   dnn: null,
+  buildings: [],
+  neighborStations: [],
+  obstaclesEnabled: true,
   ues: [],
   selectedUeIdx: 0,
   draggingUeIdx: -1,
@@ -569,36 +653,78 @@ let state = {
   speedup: 1
 };
 
-function initUEs(preset = "spread") {
+// Tạo mặt bằng các tòa nhà cao tầng & trạm gNodeB lân cận trong tọa độ chuẩn hóa
+// BS chính tại (nx=0, ny=0), bán kính vùng phủ maxR = 1.0
+function generateUrbanLayout(mode = "default") {
+  if (mode === "shadow") {
+    state.buildings = [
+      { nx: -0.46, ny: 0.36, nw: 0.24, nh: 0.14, name: "Tòa nhà A", floors: 18 },
+      { nx: 0.20, ny: 0.34, nw: 0.26, nh: 0.15, name: "Tòa nhà B", floors: 22 },
+      { nx: -0.11, ny: 0.54, nw: 0.22, nh: 0.13, name: "Tháp C", floors: 25 },
+      { nx: -0.68, ny: 0.56, nw: 0.18, nh: 0.16, name: "Khối D", floors: 14 },
+      { nx: 0.52, ny: 0.55, nw: 0.18, nh: 0.16, name: "Khối E", floors: 16 }
+    ];
+  } else {
+    state.buildings = [
+      { nx: -0.52, ny: 0.40, nw: 0.20, nh: 0.13, name: "Tòa nhà A", floors: 16 },
+      { nx: 0.30, ny: 0.38, nw: 0.22, nh: 0.14, name: "Tòa nhà B", floors: 20 },
+      { nx: -0.14, ny: 0.64, nw: 0.24, nh: 0.12, name: "Tháp C", floors: 24 },
+      { nx: -0.72, ny: 0.24, nw: 0.16, nh: 0.14, name: "Trạm Y tế", floors: 8 },
+      { nx: 0.58, ny: 0.24, nw: 0.16, nh: 0.14, name: "TTTM", floors: 10 }
+    ];
+  }
+
+  // Các trạm gNodeB / Small Cell lân cận ở rìa vùng phủ
+  state.neighborStations = [
+    { nx: -0.84, ny: 0.48, name: "gNodeB-2 (Small Cell)" },
+    { nx: 0.84, ny: 0.48, name: "gNodeB-3 (Small Cell)" }
+  ];
+}
+
+function randomizeUrbanLayout() {
+  const templates = [
+    { nx: -0.55 + (Math.random() - 0.5) * 0.15, ny: 0.36 + (Math.random() - 0.5) * 0.1, nw: 0.20, nh: 0.13, name: "Tòa nhà A", floors: 18 },
+    { nx: 0.28 + (Math.random() - 0.5) * 0.15, ny: 0.35 + (Math.random() - 0.5) * 0.1, nw: 0.21, nh: 0.14, name: "Tòa nhà B", floors: 21 },
+    { nx: -0.12 + (Math.random() - 0.5) * 0.2, ny: 0.60 + (Math.random() - 0.5) * 0.1, nw: 0.22, nh: 0.12, name: "Tháp C", floors: 26 },
+    { nx: -0.70, ny: 0.25 + Math.random() * 0.25, nw: 0.16, nh: 0.13, name: "Khối D", floors: 12 },
+    { nx: 0.54, ny: 0.25 + Math.random() * 0.25, nw: 0.16, nh: 0.13, name: "Khối E", floors: 14 }
+  ];
+  state.buildings = templates;
+}
+
+function initUEs(preset = "urban") {
   state.ues = [];
   state.selectedUeIdx = 0;
+
+  if (preset === "shadow") generateUrbanLayout("shadow");
+  else if (state.buildings.length === 0) generateUrbanLayout("default");
+
   for (let k = 0; k < state.K; k++) {
     let baseAngle, dist, angularVel, radialVel;
 
-    if (preset === "cross" && state.K >= 2 && k < 2) {
-      // Kịch bản 2 UE di chuyển cắt ngang qua nhau để thấy rõ can nhiễu đồng kênh
-      baseAngle = k === 0 ? -0.35 : 0.35;
-      dist = k === 0 ? 0.62 : 0.76;
+    if (preset === "shadow") {
+      // Đặt cố ý UE1 và UE2 nằm phía sau tòa nhà A và B để quan sát NLoS
+      if (k === 0) { baseAngle = -0.55; dist = 0.72; angularVel = 0.005; radialVel = 0; }
+      else if (k === 1) { baseAngle = 0.52; dist = 0.74; angularVel = -0.005; radialVel = 0; }
+      else {
+        baseAngle = -Math.PI / 3 + (k + 0.5) * (2 * Math.PI / 3) / state.K;
+        dist = 0.45 + 0.35 * ((k % 2) * 0.6);
+        angularVel = (k % 2 === 0 ? 1 : -1) * 0.006;
+        radialVel = 0;
+      }
+    } else if (preset === "cross" && state.K >= 2 && k < 2) {
+      baseAngle = k === 0 ? -0.36 : 0.36;
+      dist = k === 0 ? 0.52 : 0.84;
       angularVel = k === 0 ? 0.011 : -0.011;
       radialVel = 0;
-    } else if (preset === "mobile") {
-      baseAngle = -Math.PI / 3 + (k + 0.5) * (2 * Math.PI / 3) / state.K;
-      dist = 0.52 + 0.35 * ((k % 2) * 0.6 + 0.2);
-      angularVel = (k % 2 === 0 ? 1 : -1) * (0.008 + 0.003 * (k % 3));
-      radialVel = (k % 2 === 0 ? 0.0015 : -0.0015);
     } else {
       baseAngle = -Math.PI / 3 + (k + 0.5) * (2 * Math.PI / 3) / state.K;
-      dist = 0.58 + 0.28 * Math.sin(k * 1.7 + 0.5);
-      angularVel = (k % 2 === 0 ? 1 : -1) * 0.0055;
-      radialVel = 0.0008 * Math.cos(k);
+      dist = 0.55 + 0.30 * Math.sin(k * 1.8 + 0.4);
+      angularVel = (k % 2 === 0 ? 1 : -1) * 0.006;
+      radialVel = 0.0006 * Math.cos(k);
     }
 
-    const nlosFixed = [];
-    for (let p = 1; p < state.numPaths; p++) {
-      nlosFixed.push((Math.random() - 0.5) * (Math.PI * 0.8));
-    }
-
-    const ch = generateSingleChannel(state.M, state.numPaths, baseAngle, nlosFixed);
+    const ch = generateUrbanChannel(state.M, state.numPaths, baseAngle, dist, state.obstaclesEnabled, state.buildings);
     state.ues.push({
       id: k + 1,
       type: UE_TYPES[k % UE_TYPES.length],
@@ -606,13 +732,11 @@ function initUEs(preset = "spread") {
       dist,
       angularVel,
       radialVel,
-      nlosFixed,
       trail: [],
       ch,
       beamEx: 0,
       beamDnn: 0,
-      sinrDb: 0,
-      interferenceLevel: 0
+      sinrDb: 0
     });
   }
   updateUEBeamsAndSINR();
@@ -623,7 +747,6 @@ function updateUEBeamsAndSINR() {
   const K = state.ues.length;
   const M = state.M;
 
-  // Cập nhật lựa chọn beam cho từng UE
   for (const ue of state.ues) {
     const ex = exhaustiveSearch(ue.ch.hRe, ue.ch.hIm, state.cb);
     ue.beamEx = ex.bestIdx;
@@ -635,14 +758,12 @@ function updateUEBeamsAndSINR() {
     }
   }
 
-  // Tính SINR riêng cho từng UE có xét đến can nhiễu từ búp sóng của các UE khác
   const snrLin = Math.pow(10, state.snrDb / 10.0);
   const pUser = snrLin / K;
 
   for (let k = 0; k < K; k++) {
     const { hRe, hIm } = state.ues[k].ch;
-    let sigPow = 0;
-    let intPow = 0;
+    let sigPow = 0, intPow = 0;
     for (let j = 0; j < K; j++) {
       const b = state.ues[j].beamDnn;
       const wRe = state.cb.re[b], wIm = state.cb.im[b];
@@ -655,9 +776,10 @@ function updateUEBeamsAndSINR() {
       if (j === k) sigPow = pUser * g;
       else intPow += pUser * g;
     }
-    const sinr = sigPow / (intPow + 1.0);
+    // Cộng thêm nhiễu nền nhẹ từ các trạm gNodeB lân cận khi bật đô thị
+    const interCellNoise = state.obstaclesEnabled ? 0.15 : 0.0;
+    const sinr = sigPow / (intPow + 1.0 + interCellNoise);
     state.ues[k].sinrDb = 10 * Math.log10(sinr + 1e-12);
-    state.ues[k].interferenceLevel = intPow / (sigPow + 1e-9);
   }
 }
 
@@ -702,7 +824,8 @@ async function runTrainingAndSimulation() {
   const btn = document.getElementById("btnRun");
   const status = document.getElementById("statusBox");
   btn.disabled = true;
-  status.textContent = `Đang tạo DFT Codebook (M=${state.M}) và sinh 1.600 mẫu CSI...`;
+  if (state.buildings.length === 0) generateUrbanLayout("default");
+  status.textContent = `Đang tạo DFT Codebook (M=${state.M}) và sinh 1.600 mẫu CSI đô thị (LoS + NLoS)...`;
   await new Promise(r => setTimeout(r, 25));
 
   state.cb = createDFTCodebook(state.M);
@@ -710,7 +833,9 @@ async function runTrainingAndSimulation() {
   const trainX = [], trainY = [], testX = [], testY = [];
 
   for (let i = 0; i < numTrain + numTest; i++) {
-    const ch = generateSingleChannel(state.M, state.numPaths);
+    const th = (Math.random() - 0.5) * (2 * Math.PI / 3);
+    const d = 0.3 + 0.65 * Math.random();
+    const ch = generateUrbanChannel(state.M, state.numPaths, th, d, state.obstaclesEnabled, state.buildings);
     const { bestIdx } = exhaustiveSearch(ch.hRe, ch.hIm, state.cb);
     const feat = extractCSIFeatures(ch.hRe, ch.hIm, true);
     if (i < numTrain) { trainX.push(feat); trainY.push(bestIdx); }
@@ -745,7 +870,7 @@ async function runTrainingAndSimulation() {
   }
 
   // Đo tốc độ suy luận
-  const sCh = generateSingleChannel(state.M, state.numPaths);
+  const sCh = generateUrbanChannel(state.M, state.numPaths, 0.2, 0.6, state.obstaclesEnabled, state.buildings);
   const sFeat = extractCSIFeatures(sCh.hRe, sCh.hIm, false);
   const t0 = performance.now();
   for (let i = 0; i < 600; i++) exhaustiveSearch(sCh.hRe, sCh.hIm, state.cb);
@@ -765,7 +890,9 @@ async function runTrainingAndSimulation() {
     for (let t = 0; t < trials; t++) {
       const tempUEs = [];
       for (let k = 0; k < state.K; k++) {
-        const ch = generateSingleChannel(state.M, state.numPaths);
+        const th = (Math.random() - 0.5) * (2 * Math.PI / 3);
+        const d = 0.3 + 0.65 * Math.random();
+        const ch = generateUrbanChannel(state.M, state.numPaths, th, d, state.obstaclesEnabled, state.buildings);
         const bEx = exhaustiveSearch(ch.hRe, ch.hIm, state.cb).bestIdx;
         const bDnn = state.dnn.predictTopK(extractCSIFeatures(ch.hRe, ch.hIm, false), 1)[0];
         tempUEs.push({ ch, beamEx: bEx, beamDnn: bDnn });
@@ -780,19 +907,21 @@ async function runTrainingAndSimulation() {
   }
   state.snrSweep = { snrs, rExArr, rDnnArr, rRndArr };
 
-  if (state.ues.length === 0) initUEs("spread");
+  if (state.ues.length === 0) initUEs("urban");
   else {
-    for (const ue of state.ues) ue.ch = generateSingleChannel(state.M, state.numPaths, ue.angle, ue.nlosFixed);
+    for (const ue of state.ues) {
+      ue.ch = generateUrbanChannel(state.M, state.numPaths, ue.angle, ue.dist, state.obstaclesEnabled, state.buildings);
+    }
     updateUEBeamsAndSINR();
   }
 
   refreshStaticChartsAndKPIs();
-  status.textContent = `Sẵn sàng! M=${state.M} anten, ${state.K} UE. Kéo-thả hoặc nhấn vào UE bất kỳ để xem chi tiết.`;
+  status.textContent = `Hoàn tất! M=${state.M} anten, ${state.K} UE. Kéo UE vào sau tòa nhà để xem DNN bẻ hướng búp sóng NLoS.`;
   btn.disabled = false;
 }
 
 // ============================================================================
-// 5. VẼ TRƯỜNG SÓNG 5G SỐNG ĐỘNG & TƯƠNG TÁC NGƯỜI DÙNG
+// 5. VẼ BẢN ĐỒ ĐÔ THỊ 5G, TÒA NHÀ, TRẠM & TRƯỜNG SÓNG SỐNG ĐỘNG
 // ============================================================================
 function setupCanvas(id) {
   const cv = document.getElementById(id);
@@ -806,7 +935,7 @@ function setupCanvas(id) {
 }
 
 function getSpaceGeometry(w, h) {
-  return { bsX: w / 2, bsY: h - 32, maxR: Math.min(w * 0.46, h - 52) };
+  return { bsX: w / 2, bsY: h - 34, maxR: Math.min(w * 0.46, h - 54) };
 }
 
 function drawSpaceCanvas() {
@@ -814,30 +943,29 @@ function drawSpaceCanvas() {
   ctx.clearRect(0, 0, w, h);
   const { bsX, bsY, maxR } = getSpaceGeometry(w, h);
 
-  // Vẽ lưới tọa độ cực & vạch góc
-  ctx.strokeStyle = "#172236";
+  // Vẽ nền mặt đường đô thị (Grid phố)
+  ctx.strokeStyle = "#0f192b";
+  ctx.lineWidth = 1;
+  const gridStep = 28;
+  for (let gx = (bsX % gridStep); gx < w; gx += gridStep) {
+    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+  }
+  for (let gy = (bsY % gridStep); gy < h; gy += gridStep) {
+    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+  }
+
+  // Vẽ lưới bán nguyệt phủ sóng của trạm chính
+  ctx.strokeStyle = "#1e293b";
   ctx.lineWidth = 1;
   for (let r = 0.25; r <= 1.0; r += 0.25) {
     ctx.beginPath();
     ctx.arc(bsX, bsY, maxR * r, Math.PI, 0);
     ctx.stroke();
   }
-  ctx.fillStyle = "#475569";
-  ctx.font = "10px sans-serif";
-  for (let deg = -60; deg <= 60; deg += 30) {
-    const rad = (deg * Math.PI) / 180;
-    const ex = bsX + maxR * Math.sin(rad);
-    const ey = bsY - maxR * Math.cos(rad);
-    ctx.beginPath();
-    ctx.moveTo(bsX, bsY);
-    ctx.lineTo(ex, ey);
-    ctx.stroke();
-    ctx.fillText(`${deg > 0 ? "+" + deg : deg}°`, ex - 10, ey - 5);
-  }
 
   const beamPalette = ["#38bdf8", "#a855f7", "#22d3ee", "#ec4899", "#818cf8", "#34d399", "#fb7185", "#fbbf24"];
 
-  // 1. Vẽ búp sóng DFT & gợn sóng mang 5G lan tỏa tới từng UE
+  // 1. Vẽ búp sóng DFT do DNN chọn & gợn sóng mang 5G
   state.ues.forEach((ue, idx) => {
     const color = beamPalette[idx % beamPalette.length];
     const sinThetaBeam = ue.beamDnn <= state.M / 2
@@ -847,10 +975,9 @@ function drawSpaceCanvas() {
     const beamWidth = Math.max(0.045, 2.1 / state.M);
     const isSelected = idx === state.selectedUeIdx;
 
-    // Vùng phủ búp sóng chính (Main Lobe)
     const grad = ctx.createRadialGradient(bsX, bsY, 8, bsX, bsY, maxR);
-    grad.addColorStop(0, color + (isSelected ? "88" : "55"));
-    grad.addColorStop(0.75, color + "22");
+    grad.addColorStop(0, color + (isSelected ? "88" : "50"));
+    grad.addColorStop(0.75, color + "20");
     grad.addColorStop(1, color + "03");
     ctx.fillStyle = grad;
     ctx.beginPath();
@@ -859,11 +986,11 @@ function drawSpaceCanvas() {
     ctx.closePath();
     ctx.fill();
 
-    // Các gợn sóng điện từ (Wavefronts) chạy dọc theo búp sóng từ BS -> UE
-    ctx.strokeStyle = color + (isSelected ? "aa" : "55");
-    ctx.lineWidth = isSelected ? 1.8 : 1.1;
+    // Gợn sóng lan tỏa dọc theo hướng búp sóng
+    ctx.strokeStyle = color + (isSelected ? "aa" : "50");
+    ctx.lineWidth = isSelected ? 1.7 : 1.0;
     for (let wIdx = 0; wIdx < 4; wIdx++) {
-      const rWave = ((state.wavePhase + wIdx * 0.25) % 1.0) * maxR * ue.dist;
+      const rWave = ((state.wavePhase + wIdx * 0.25) % 1.0) * maxR * 0.92;
       if (rWave < 14) continue;
       ctx.beginPath();
       ctx.arc(bsX, bsY, rWave, -Math.PI / 2 + beamAngle - beamWidth * 0.85, -Math.PI / 2 + beamAngle + beamWidth * 0.85);
@@ -871,39 +998,125 @@ function drawSpaceCanvas() {
     }
   });
 
-  // 2. Vẽ tia cảnh báo can nhiễu đồng kênh nếu 2 UE có búp sóng đè lên nhau
-  for (let i = 0; i < state.ues.length; i++) {
-    for (let j = i + 1; j < state.ues.length; j++) {
-      const u1 = state.ues[i], u2 = state.ues[j];
-      const beamDiff = Math.min(Math.abs(u1.beamDnn - u2.beamDnn), state.M - Math.abs(u1.beamDnn - u2.beamDnn));
-      if (beamDiff <= 1) {
-        const x1 = bsX + maxR * u1.dist * Math.sin(u1.angle);
-        const y1 = bsY - maxR * u1.dist * Math.cos(u1.angle);
-        const x2 = bsX + maxR * u2.dist * Math.sin(u2.angle);
-        const y2 = bsY - maxR * u2.dist * Math.cos(u2.angle);
-        ctx.strokeStyle = "rgba(244, 63, 94, 0.85)";
-        ctx.lineWidth = 1.6;
-        ctx.setLineDash([4, 4]);
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.stroke();
-        ctx.setLineDash([]);
+  // 2. Vẽ các tòa nhà cao tầng (vật cản) hiệu ứng 2.5D và các trạm phụ
+  if (state.obstaclesEnabled) {
+    state.buildings.forEach(b => {
+      const bx = bsX + b.nx * maxR;
+      const by = bsY - (b.ny + b.nh) * maxR;
+      const bw = b.nw * maxR;
+      const bh = b.nh * maxR;
 
-        ctx.fillStyle = "#fda4af";
-        ctx.font = "bold 10px sans-serif";
-        ctx.fillText("⚠ Nhiễu đồng kênh", (x1 + x2) / 2 - 36, (y1 + y2) / 2 - 6);
+      // Đổ bóng tòa nhà
+      ctx.fillStyle = "rgba(2, 6, 23, 0.7)";
+      ctx.fillRect(bx + 5, by + 5, bw, bh);
+
+      // Thân tòa nhà
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeRect(bx, by, bw, bh);
+
+      // Mái tòa nhà tạo khối 3D nhẹ
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(bx + 3, by + 3, bw - 6, bh - 6);
+
+      // Cửa sổ sáng đèn trên nóc tòa nhà
+      ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
+      for (let wx = bx + 6; wx < bx + bw - 8; wx += 9) {
+        for (let wy = by + 6; wy < by + bh - 8; wy += 8) {
+          ctx.fillRect(wx, wy, 4, 3);
+        }
       }
-    }
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "bold 9.5px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`${b.name} (${b.floors}T)`, bx + bw / 2, by + bh + 11);
+      ctx.textAlign = "left";
+    });
+
+    // Vẽ các trạm gNodeB lân cận (Small Cells)
+    state.neighborStations.forEach(st => {
+      const sx = bsX + st.nx * maxR;
+      const sy = bsY - st.ny * maxR;
+
+      // Vòng phủ mờ của trạm lân cận
+      ctx.strokeStyle = "rgba(168, 85, 247, 0.25)";
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(sx, sy, 38, 0, 2 * Math.PI);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Cột phát sóng Small Cell
+      ctx.fillStyle = "#a855f7";
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - 10);
+      ctx.lineTo(sx - 6, sy + 6);
+      ctx.lineTo(sx + 6, sy + 6);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#d8b4fe";
+      ctx.font = "9.5px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(st.name, sx, sy + 17);
+      ctx.textAlign = "left";
+    });
   }
 
-  // 3. Vẽ quỹ đạo di chuyển, tia phản xạ NLoS và biểu tượng người dùng UE
+  // 3. Vẽ tia phản xạ NLoS qua tòa nhà, đường bị chặn & người dùng UE
   state.ues.forEach((ue, idx) => {
     const ux = bsX + maxR * ue.dist * Math.sin(ue.angle);
     const uy = bsY - maxR * ue.dist * Math.cos(ue.angle);
     const isSelected = idx === state.selectedUeIdx;
 
-    // Vệt quỹ đạo di chuyển (Motion Trail)
+    // Nếu UE bị tòa nhà che khuất LoS: vẽ đường đứt đỏ bị chặn và tia phản xạ vàng bật qua tòa nhà khác
+    if (ue.ch.isBlocked) {
+      ctx.strokeStyle = "rgba(244, 63, 94, 0.45)";
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(bsX, bsY);
+      ctx.lineTo(ux, uy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (ue.ch.activeReflections.length > 0) {
+        const bestRef = ue.ch.activeReflections[0];
+        const rx = bsX + bestRef.refX * maxR;
+        const ry = bsY - bestRef.refY * maxR;
+        ctx.strokeStyle = isSelected ? "rgba(245, 158, 11, 0.9)" : "rgba(245, 158, 11, 0.45)";
+        ctx.lineWidth = isSelected ? 2.0 : 1.2;
+        ctx.beginPath();
+        ctx.moveTo(bsX, bsY);
+        ctx.lineTo(rx, ry);
+        ctx.lineTo(ux, uy);
+        ctx.stroke();
+
+        // Điểm phản xạ lóe sáng trên tường tòa nhà
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath();
+        ctx.arc(rx, ry, 4, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+    } else if (isSelected && ue.ch.activeReflections.length > 0) {
+      // Vẽ tia phản xạ phụ cho UE đang chọn
+      const ref = ue.ch.activeReflections[0];
+      const rx = bsX + ref.refX * maxR;
+      const ry = bsY - ref.refY * maxR;
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.35)";
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(bsX, bsY);
+      ctx.lineTo(rx, ry);
+      ctx.lineTo(ux, uy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Vệt quỹ đạo di chuyển
     if (ue.trail.length > 1) {
       ctx.beginPath();
       ue.trail.forEach((pt, tIdx) => {
@@ -917,43 +1130,18 @@ function drawSpaceCanvas() {
       ctx.stroke();
     }
 
-    // Tia phản xạ đa đường NLoS cho UE đang chọn (hoặc mờ cho các UE khác)
-    if (isSelected) {
-      ue.ch.nlosAngles.forEach((nAng, pIdx) => {
-        const bounceR = maxR * (0.38 + 0.14 * pIdx);
-        const rx = bsX + bounceR * Math.sin(nAng);
-        const ry = bsY - bounceR * Math.cos(nAng);
-        ctx.strokeStyle = "rgba(245, 158, 11, 0.5)";
-        ctx.lineWidth = 1.2;
-        ctx.setLineDash([3, 3]);
-        ctx.beginPath();
-        ctx.moveTo(bsX, bsY);
-        ctx.lineTo(rx, ry);
-        ctx.lineTo(ux, uy);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // Điểm phản xạ (Scatterer)
-        ctx.fillStyle = "#f59e0b";
-        ctx.beginPath();
-        ctx.arc(rx, ry, 3, 0, 2 * Math.PI);
-        ctx.fill();
-      });
-    }
-
-    // Vòng sóng chất lượng tín hiệu SINR quanh UE
+    // Vòng sóng chất lượng tín hiệu SINR
     const statusColor = ue.sinrDb >= 10 ? "#10b981" : (ue.sinrDb >= 2 ? "#f59e0b" : "#f43f5e");
-    const pulseR = 11 + 4 * Math.sin(state.wavePhase * Math.PI * 2 + idx);
+    const pulseR = 11 + 3.5 * Math.sin(state.wavePhase * Math.PI * 2 + idx);
     ctx.strokeStyle = statusColor;
     ctx.lineWidth = isSelected ? 2.2 : 1.3;
     ctx.beginPath();
     ctx.arc(ux, uy, pulseR, 0, 2 * Math.PI);
     ctx.stroke();
 
-    // Vòng chọn nổi bật nếu UE đang được click
     if (isSelected) {
       ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.4;
       ctx.setLineDash([3, 2]);
       ctx.beginPath();
       ctx.arc(ux, uy, 17, 0, 2 * Math.PI);
@@ -961,7 +1149,7 @@ function drawSpaceCanvas() {
       ctx.setLineDash([]);
     }
 
-    // Thân nút UE + biểu tượng thiết bị
+    // Biểu tượng UE
     ctx.fillStyle = "#0f172a";
     ctx.beginPath();
     ctx.arc(ux, uy, 10, 0, 2 * Math.PI);
@@ -975,22 +1163,22 @@ function drawSpaceCanvas() {
     ctx.textBaseline = "middle";
     ctx.fillText(ue.type.icon, ux, uy + 1);
 
-    // Nhãn thông tin gọn cạnh UE
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
     ctx.fillStyle = "#f8fafc";
     ctx.font = isSelected ? "bold 11px sans-serif" : "10.5px sans-serif";
-    ctx.fillText(`UE${ue.id} [B#${ue.beamDnn}]`, ux + 13, uy - 2);
+    const modeTag = ue.ch.isBlocked ? "NLoS" : "LoS";
+    ctx.fillText(`UE${ue.id} [B#${ue.beamDnn}•${modeTag}]`, ux + 13, uy - 2);
     ctx.fillStyle = statusColor;
     ctx.font = "10px sans-serif";
     ctx.fillText(`${ue.sinrDb.toFixed(1)} dB`, ux + 13, uy + 10);
   });
 
-  // 4. Vẽ trạm gốc gNodeB với các phần tử mảng anten ULA phát sáng
-  const arrayW = Math.min(90, 28 + state.M * 0.45);
+  // 4. Vẽ trạm gốc chính 5G gNodeB (Mảng anten Massive MIMO ULA)
+  const arrayW = Math.min(94, 30 + state.M * 0.45);
   ctx.fillStyle = "#1e293b";
   ctx.strokeStyle = "#38bdf8";
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = 1.8;
   ctx.fillRect(bsX - arrayW / 2, bsY - 8, arrayW, 14);
   ctx.strokeRect(bsX - arrayW / 2, bsY - 8, arrayW, 14);
 
@@ -1005,7 +1193,7 @@ function drawSpaceCanvas() {
   ctx.fillStyle = "#e2e8f0";
   ctx.font = "bold 11px sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(`5G gNodeB • Mảng ULA ${state.M} anten`, bsX, bsY + 21);
+  ctx.fillText(`5G gNodeB-1 (Chính) • Mảng ULA ${state.M} anten`, bsX, bsY + 22);
   ctx.textAlign = "left";
 }
 
@@ -1015,8 +1203,9 @@ function drawBeamPattern() {
   if (!state.cb || state.ues.length === 0) return;
 
   const targetUe = state.ues[state.selectedUeIdx] || state.ues[0];
+  const stateTxt = targetUe.ch.isBlocked ? "NLoS Phản xạ" : "LoS Trực tiếp";
   document.getElementById("lblPatternTitle").textContent =
-    `2. Giản đồ bức xạ Beam Pattern (UE ${targetUe.id} • ${(targetUe.angle * 180 / Math.PI).toFixed(1)}°)`;
+    `2. Beam Pattern (UE ${targetUe.id} • ${stateTxt})`;
 
   const pad = { l: 40, r: 14, t: 16, b: 28 };
   const pw = w - pad.l - pad.r;
@@ -1055,12 +1244,13 @@ function drawBeamPattern() {
   plotCurve(wExRe, wExIm, "#38bdf8", [5, 4]);
   plotCurve(wDnnRe, wDnnIm, "#f43f5e");
 
-  const aoaX = pad.l + ((targetUe.angle + Math.PI / 2) / Math.PI) * pw;
+  // Vạch chỉ góc tia mạnh nhất (LoS hoặc tia phản xạ NLoS)
+  const domX = pad.l + ((targetUe.ch.dominantAngle + Math.PI / 2) / Math.PI) * pw;
   ctx.strokeStyle = "#10b981";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
-  ctx.moveTo(aoaX, pad.t);
-  ctx.lineTo(aoaX, pad.t + ph);
+  ctx.moveTo(domX, pad.t);
+  ctx.lineTo(domX, pad.t + ph);
   ctx.stroke();
 
   ctx.fillStyle = "#94a3b8";
@@ -1173,13 +1363,14 @@ function updateLiveKPIsAndTable() {
 
   const tbody = document.getElementById("ueTableBody");
   tbody.innerHTML = state.ues.map((u, idx) => {
-    const deg = (u.angle * 180 / Math.PI).toFixed(1);
-    const match = u.beamDnn === u.beamEx ? "✓" : "≈";
+    const tag = u.ch.isBlocked
+      ? `<span class="tag-nlos">NLoS</span>`
+      : `<span class="tag-los">LoS</span>`;
     const color = u.sinrDb >= 10 ? "#10b981" : (u.sinrDb >= 2 ? "#f59e0b" : "#f43f5e");
     return `<tr class="ue-row ${idx === state.selectedUeIdx ? "selected" : ""}" onclick="selectUE(${idx})">
       <td>${u.type.icon} UE${u.id}</td>
-      <td>${deg}°</td>
-      <td>#${u.beamDnn} / #${u.beamEx} (${match})</td>
+      <td>${tag}</td>
+      <td>#${u.beamDnn} / #${u.beamEx}</td>
       <td style="color:${color}; font-weight:600">${u.sinrDb.toFixed(1)} dB</td>
     </tr>`;
   }).join("");
@@ -1199,7 +1390,7 @@ function refreshStaticChartsAndKPIs() {
 }
 
 // ============================================================================
-// 6. TƯƠNG TÁC KÉO-THẢ UE TRỰC TIẾP & VÒNG LẶP CHUYỂN ĐỘNG MƯỢT (60 FPS)
+// 6. TƯƠNG TÁC KÉO-THẢ UE & VÒNG LẶP CHUYỂN ĐỘNG
 // ============================================================================
 const cvSpace = document.getElementById("cvSpace");
 
@@ -1244,7 +1435,7 @@ window.addEventListener("pointermove", e => {
   ue.angle = newAngle;
   ue.dist = newDist;
   ue.trail = [];
-  ue.ch = generateSingleChannel(state.M, state.numPaths, ue.angle, ue.nlosFixed);
+  ue.ch = generateUrbanChannel(state.M, state.numPaths, ue.angle, ue.dist, state.obstaclesEnabled, state.buildings);
   updateUEBeamsAndSINR();
   drawBeamPattern();
   updateLiveKPIsAndTable();
@@ -1263,7 +1454,7 @@ document.getElementById("selM").addEventListener("change", e => {
 document.getElementById("rngK").addEventListener("input", e => {
   state.K = parseInt(e.target.value, 10);
   document.getElementById("lblK").textContent = state.K;
-  initUEs("spread");
+  initUEs("urban");
   refreshStaticChartsAndKPIs();
 });
 
@@ -1277,29 +1468,51 @@ document.getElementById("rngSNR").addEventListener("input", e => {
 document.getElementById("rngPaths").addEventListener("input", e => {
   state.numPaths = parseInt(e.target.value, 10);
   document.getElementById("lblPaths").textContent = state.numPaths;
-  initUEs("spread");
+  initUEs("urban");
   refreshStaticChartsAndKPIs();
 });
 
-document.getElementById("preSpread").addEventListener("click", () => { initUEs("spread"); refreshStaticChartsAndKPIs(); });
-document.getElementById("preMobile").addEventListener("click", () => {
-  state.moving = true;
-  document.getElementById("btnMove").textContent = "⏸ Đang mô phỏng UE di chuyển (Bật)";
-  document.getElementById("btnMove").classList.add("active");
-  initUEs("mobile");
+document.getElementById("preUrban").addEventListener("click", () => {
+  generateUrbanLayout("default");
+  initUEs("urban");
   refreshStaticChartsAndKPIs();
 });
+
+document.getElementById("preShadow").addEventListener("click", () => {
+  state.obstaclesEnabled = true;
+  document.getElementById("btnObstacles").textContent = "🏢 Vật cản tòa nhà & Trạm phụ (Bật)";
+  document.getElementById("btnObstacles").classList.add("active");
+  initUEs("shadow");
+  refreshStaticChartsAndKPIs();
+});
+
 document.getElementById("preCross").addEventListener("click", () => {
   state.moving = true;
-  document.getElementById("btnMove").textContent = "⏸ Đang mô phỏng UE di chuyển (Bật)";
+  document.getElementById("btnMove").textContent = "⏸ UE di chuyển trong đô thị (Bật)";
   document.getElementById("btnMove").classList.add("active");
   initUEs("cross");
   refreshStaticChartsAndKPIs();
 });
 
+const btnObstacles = document.getElementById("btnObstacles");
+btnObstacles.addEventListener("click", () => {
+  state.obstaclesEnabled = !state.obstaclesEnabled;
+  btnObstacles.textContent = state.obstaclesEnabled
+    ? "🏢 Vật cản tòa nhà & Trạm phụ (Bật)"
+    : "🏢 Vật cản tòa nhà & Trạm phụ (Tắt)";
+  btnObstacles.classList.toggle("active", state.obstaclesEnabled);
+  for (const ue of state.ues) {
+    ue.ch = generateUrbanChannel(state.M, state.numPaths, ue.angle, ue.dist, state.obstaclesEnabled, state.buildings);
+  }
+  updateUEBeamsAndSINR();
+  refreshStaticChartsAndKPIs();
+});
+
 document.getElementById("btnRun").addEventListener("click", runTrainingAndSimulation);
-document.getElementById("btnNewScene").addEventListener("click", () => {
-  initUEs("spread");
+
+document.getElementById("btnNewMap").addEventListener("click", () => {
+  randomizeUrbanLayout();
+  initUEs("urban");
   refreshStaticChartsAndKPIs();
 });
 
@@ -1307,8 +1520,8 @@ const btnMove = document.getElementById("btnMove");
 btnMove.addEventListener("click", () => {
   state.moving = !state.moving;
   btnMove.textContent = state.moving
-    ? "⏸ Đang mô phỏng UE di chuyển (Bật)"
-    : "▶ Bật mô phỏng UE di chuyển (Tắt)";
+    ? "⏸ UE di chuyển trong đô thị (Bật)"
+    : "▶ UE di chuyển trong đô thị (Tắt)";
   btnMove.classList.toggle("active", state.moving);
 });
 
@@ -1329,7 +1542,7 @@ function animateLoop() {
       if (frameCounter % 3 === 0) {
         ue.trail.push({ angle: ue.angle, dist: ue.dist });
         if (ue.trail.length > 26) ue.trail.shift();
-        ue.ch = generateSingleChannel(state.M, state.numPaths, ue.angle, ue.nlosFixed);
+        ue.ch = generateUrbanChannel(state.M, state.numPaths, ue.angle, ue.dist, state.obstaclesEnabled, state.buildings);
         changed = true;
       }
     }
@@ -1355,6 +1568,7 @@ window.addEventListener("resize", () => {
 });
 
 window.addEventListener("load", () => {
+  generateUrbanLayout("default");
   runTrainingAndSimulation();
   requestAnimationFrame(animateLoop);
 });
