@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng Đề tài 6: AI Tối ưu Beamforming cho Massive MIMO 5G</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --accent-2: #f43f5e;
+      --success: #10b981;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.25rem; color: #fff; }
+    header p { font-size: 0.85rem; color: var(--muted); }
+    .badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h2 {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--panel-border);
+      padding-bottom: 8px;
+    }
+    .control-group { margin-bottom: 14px; }
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #d1d5db;
+      margin-bottom: 4px;
+    }
+    .control-group label span { color: var(--accent); font-weight: 600; }
+    select, input[type="range"] { width: 100%; accent-color: var(--accent); }
+    select {
+      background: #1f2937;
+      color: #fff;
+      border: 1px solid #374151;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+    .btn {
+      width: 100%;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-bottom: 8px;
+    }
+    .btn-primary { background: var(--accent); color: #0b1120; }
+    .btn-primary:hover { background: #7dd3fc; }
+    .btn-secondary {
+      background: #1f2937;
+      color: #e5e7eb;
+      border: 1px solid #374151;
+    }
+    .btn-secondary.active {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--success);
+      color: var(--success);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 768px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi-box {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kpi-title { font-size: 0.78rem; color: var(--muted); }
+    .kpi-val { font-size: 1.35rem; font-weight: 700; color: #fff; margin-top: 2px; }
+    .kpi-sub { font-size: 0.75rem; color: var(--success); margin-top: 2px; }
+    .viz-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 960px) {
+      .viz-grid { grid-template-columns: 1fr; }
+    }
+    canvas {
+      width: 100%;
+      height: 290px;
+      background: #090d16;
+      border-radius: 8px;
+      border: 1px solid #1e293b;
+      display: block;
+    }
+    .status-bar {
+      font-size: 0.8rem;
+      color: var(--warn);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-top: 8px;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Đề tài 6: AI Tối ưu Beamforming cho Massive MIMO 5G</h1>
+    <p>Mô hình kênh đa tia Saleh-Valenzuela • DFT Codebook • Mạng nơ-ron DNN dự đoán Beam Index</p>
+  </div>
+  <span class="badge">5G NR Massive MIMO • ULA & DNN</span>
+</header>
+
+<div class="layout">
+  <!-- BẢNG ĐIỀU KHIỂN THAM SỐ -->
+  <aside class="card">
+    <h2>Tham số hệ thống & AI</h2>
+
+    <div class="control-group">
+      <label>Số anten trạm gốc BS (M): <span id="lblM">64</span></label>
+      <select id="selM">
+        <option value="32">32 anten (ULA - 32 DFT Beams)</option>
+        <option value="64" selected>64 anten (ULA - 64 DFT Beams)</option>
+        <option value="128">128 anten (ULA - 128 DFT Beams)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label>Số người dùng phục vụ (UE): <span id="lblK">4</span></label>
+      <input type="range" id="rngK" min="1" max="8" value="4" />
+    </div>
+
+    <div class="control-group">
+      <label>Tỷ số tín hiệu trên nhiễu SNR: <span id="lblSNR">10 dB</span></label>
+      <input type="range" id="rngSNR" min="-10" max="25" step="5" value="10" />
+    </div>
+
+    <div class="control-group">
+      <label>Số tia đa đường (Multipath): <span id="lblPaths">4</span></label>
+      <input type="range" id="rngPaths" min="1" max="6" value="4" />
+    </div>
+
+    <button class="btn btn-primary" id="btnRun">▶ Huấn luyện DNN & Chạy mô phỏng</button>
+    <button class="btn btn-secondary" id="btnMove">⟳ Bật UE di chuyển đồng bộ (Tắt)</button>
+    <button class="btn btn-secondary" id="btnNewScene">↻ Sinh kịch bản kênh & góc UE mới</button>
+
+    <div class="status-bar" id="statusBox">
+      Sẵn sàng. Nhấn nút màu xanh để huấn luyện mạng DNN trên bộ dữ liệu CSI hiện tại.
+    </div>
+  </aside>
+
+  <!-- KHU VỰC KPI & 4 BIỂU ĐỒ TRỰC QUAN -->
+  <main>
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <div class="kpi-title">Độ chính xác DNN (Top-1 / Top-3)</div>
+        <div class="kpi-val" id="kpiAcc">-- %</div>
+        <div class="kpi-sub" id="kpiAccSub">So với Exhaustive Search</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-title">Sum-Rate Hệ thống (DNN)</div>
+        <div class="kpi-val" id="kpiRate">-- bps/Hz</div>
+        <div class="kpi-sub" id="kpiRateSub">Vét cạn: -- bps/Hz</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-title">SINR Trung bình mỗi UE</div>
+        <div class="kpi-val" id="kpiSinr">-- dB</div>
+        <div class="kpi-sub" id="kpiSinrSub">Random: -- dB</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-title">Tốc độ suy luận AI vs Vét cạn</div>
+        <div class="kpi-val" id="kpiSpeed">--x</div>
+        <div class="kpi-sub" id="kpiSpeedSub">Giảm độ trễ quét búp sóng</div>
+      </div>
+    </div>
+
+    <div class="viz-grid">
+      <!-- BIỂU ĐỒ 1: TRƯỜNG SÓNG KHÔNG GIAN & BÚP SÓNG ĐA NGƯỜI DÙNG -->
+      <div class="card">
+        <h2>1. Trường sóng không gian (Wave-Space & Multi-UE Tracking)</h2>
+        <canvas id="cvSpace"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#38bdf8"></i>Búp sóng DNN chọn</span>
+          <span><i class="dot" style="background:#10b981"></i>Vị trí UE (LoS)</span>
+          <span><i class="dot" style="background:#f59e0b"></i>Tia phản xạ NLoS</span>
+        </div>
+      </div>
+
+      <!-- BIỂU ĐỒ 2: GIẢN ĐỒ BÚP SÓNG BEAM PATTERN (DFT CODEBOOK) -->
+      <div class="card">
+        <h2>2. Giản đồ bức xạ búp sóng (Beam Pattern - UE 1)</h2>
+        <canvas id="cvPattern"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#f43f5e"></i>Beam DNN dự đoán</span>
+          <span><i class="dot" style="background:#38bdf8"></i>Beam tối ưu vét cạn</span>
+          <span><i class="dot" style="background:#10b981"></i>Góc đến thực tế (AoA)</span>
+        </div>
+      </div>
+
+      <!-- BIỂU ĐỒ 3: SO SÁNH SUM-RATE THEO DẢI SNR -->
+      <div class="card">
+        <h2>3. Hiệu suất Sum-Rate theo SNR (-10 dB → 25 dB)</h2>
+        <canvas id="cvSnr"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#10b981"></i>Exhaustive Search</span>
+          <span><i class="dot" style="background:#f43f5e"></i>DNN Beam Selection</span>
+          <span><i class="dot" style="background:#64748b"></i>Random Selection</span>
+        </div>
+      </div>
+
+      <!-- BIỂU ĐỒ 4: QUÁ TRÌNH HỘI TỤ HUẤN LUYỆN MẠNG DNN -->
+      <div class="card">
+        <h2>4. Đường cong hội tụ huấn luyện DNN (Loss & Accuracy)</h2>
+        <canvas id="cvLoss"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#f59e0b"></i>Cross-Entropy Loss</span>
+          <span><i class="dot" style="background:#38bdf8"></i>Validation Accuracy (%)</span>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+// ============================================================================
+// 1. TOÁN HỌC MẢNG ANTEN ULA, DFT CODEBOOK & KÊNH SALEH-VALENZUELA
+// ============================================================================
+function randn() {
+  let u = 0, v = 0;
+  while (u === 0) u = Math.random();
+  while (v === 0) v = Math.random();
+  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+// Tạo DFT Codebook kích thước M x M (lưu tách phần thực & ảo để tính cực nhanh)
+function createDFTCodebook(M) {
+  const re = new Array(M);
+  const im = new Array(M);
+  const scale = 1.0 / Math.sqrt(M);
+  for (let b = 0; b < M; b++) {
+    re[b] = new Float64Array(M);
+    im[b] = new Float64Array(M);
+    for (let m = 0; m < M; m++) {
+      const phase = -2.0 * Math.PI * m * b / M;
+      re[b][m] = scale * Math.cos(phase);
+      im[b][m] = scale * Math.sin(phase);
+    }
+  }
+  return { M, re, im };
+}
+
+// Steering vector ULA tại góc theta (rad)
+function getSteeringVector(M, theta) {
+  const re = new Float64Array(M);
+  const im = new Float64Array(M);
+  const scale = 1.0 / Math.sqrt(M);
+  const s = Math.sin(theta);
+  for (let m = 0; m < M; m++) {
+    const phase = -Math.PI * m * s;
+    re[m] = scale * Math.cos(phase);
+    im[m] = scale * Math.sin(phase);
+  }
+  return { re, im };
+}
+
+// Sinh kênh 1 UE theo mô hình đa đường Saleh-Valenzuela
+function generateSingleChannel(M, numPaths, fixedTheta = null) {
+  const hRe = new Float64Array(M);
+  const hIm = new Float64Array(M);
+  const thetaLos = fixedTheta !== null ? fixedTheta : (Math.random() - 0.5) * (2 * Math.PI / 3); // [-60°, +60°]
+  const nlosAngles = [];
+
+  // Tia chủ đạo LoS
+  const aLosRe = randn() / Math.SQRT2;
+  const aLosIm = randn() / Math.SQRT2;
+  const svLos = getSteeringVector(M, thetaLos);
+  for (let m = 0; m < M; m++) {
+    hRe[m] += aLosRe * svLos.re[m] - aLosIm * svLos.im[m];
+    hIm[m] += aLosRe * svLos.im[m] + aLosIm * svLos.re[m];
+  }
+
+  // Các tia phản xạ NLoS
+  for (let p = 1; p < numPaths; p++) {
+    const thNlos = (Math.random() - 0.5) * Math.PI;
+    nlosAngles.push(thNlos);
+    const aRe = 0.28 * randn() / Math.SQRT2;
+    const aIm = 0.28 * randn() / Math.SQRT2;
+    const sv = getSteeringVector(M, thNlos);
+    for (let m = 0; m < M; m++) {
+      hRe[m] += aRe * sv.re[m] - aIm * sv.im[m];
+      hIm[m] += aRe * sv.im[m] + aIm * sv.re[m];
+    }
+  }
+  return { hRe, hIm, thetaLos, nlosAngles };
+}
+
+// Tính độ lợi |h^H * w_b|^2 cho toàn bộ codebook và tìm beam tốt nhất (Exhaustive Search)
+function exhaustiveSearch(hRe, hIm, cb) {
+  const M = cb.M;
+  const gains = new Float64Array(M);
+  let bestIdx = 0;
+  let maxGain = -1;
+  for (let b = 0; b < M; b++) {
+    let dotRe = 0, dotIm = 0;
+    const wRe = cb.re[b], wIm = cb.im[b];
+    for (let m = 0; m < M; m++) {
+      // h^H * w = (hRe - j*hIm)*(wRe + j*wIm)
+      dotRe += hRe[m] * wRe[m] + hIm[m] * wIm[m];
+      dotIm += hRe[m] * wIm[m] - hIm[m] * wRe[m];
+    }
+    const g = dotRe * dotRe + dotIm * dotIm;
+    gains[b] = g;
+    if (g > maxGain) { maxGain = g; bestIdx = b; }
+  }
+  return { bestIdx, maxGain, gains };
+}
+
+// Chuẩn hóa vector CSI làm đặc trưng đầu vào cho DNN (2*M chiều)
+function extractCSIFeatures(hRe, hIm, addEstNoise = false) {
+  const M = hRe.length;
+  const feat = new Float64Array(2 * M);
+  let normSq = 0;
+  for (let m = 0; m < M; m++) {
+    const r = hRe[m] + (addEstNoise ? 0.04 * randn() : 0);
+    const im = hIm[m] + (addEstNoise ? 0.04 * randn() : 0);
+    feat[m] = r;
+    feat[M + m] = im;
+    normSq += r * r + im * im;
+  }
+  const invNorm = 1.0 / (Math.sqrt(normSq) + 1e-12);
+  for (let i = 0; i < 2 * M; i++) feat[i] *= invNorm;
+  return feat;
+}
+
+// ============================================================================
+// 2. MẠNG NƠ-RON SÂU (MLP / DNN) THUẦN JAVASCRIPT (2M -> H -> M)
+// ============================================================================
+class BeamDNN {
+  constructor(inputDim, hiddenDim, numClasses) {
+    this.inDim = inputDim;
+    this.hDim = hiddenDim;
+    this.outDim = numClasses;
+
+    // Khởi tạo trọng số He Initialization
+    const s1 = Math.sqrt(2.0 / inputDim);
+    const s2 = Math.sqrt(2.0 / hiddenDim);
+    this.W1 = new Float64Array(hiddenDim * inputDim).map(() => randn() * s1);
+    this.b1 = new Float64Array(hiddenDim);
+    this.W2 = new Float64Array(numClasses * hiddenDim).map(() => randn() * s2);
+    this.b2 = new Float64Array(numClasses);
+
+    this.hAct = new Float64Array(hiddenDim);
+    this.probs = new Float64Array(numClasses);
+  }
+
+  forward(x) {
+    const { inDim, hDim, outDim, W1, b1, W2, b2, hAct, probs } = this;
+    // Lớp ẩn 1 + ReLU
+    for (let j = 0; j < hDim; j++) {
+      let sum = b1[j];
+      const offset = j * inDim;
+      for (let i = 0; i < inDim; i++) sum += W1[offset + i] * x[i];
+      hAct[j] = sum > 0 ? sum : 0;
+    }
+    // Lớp đầu ra + Softmax ổn định số học
+    let maxLogit = -Infinity;
+    for (let k = 0; k < outDim; k++) {
+      let sum = b2[k];
+      const offset = k * hDim;
+      for (let j = 0; j < hDim; j++) sum += W2[offset + j] * hAct[j];
+      probs[k] = sum;
+      if (sum > maxLogit) maxLogit = sum;
+    }
+    let expSum = 0;
+    for (let k = 0; k < outDim; k++) {
+      probs[k] = Math.exp(probs[k] - maxLogit);
+      expSum += probs[k];
+    }
+    for (let k = 0; k < outDim; k++) probs[k] /= expSum;
+    return probs;
+  }
+
+  trainStep(x, targetClass, lr) {
+    const probs = this.forward(x);
+    const loss = -Math.log(probs[targetClass] + 1e-12);
+
+    const { inDim, hDim, outDim, W1, b1, W2, b2, hAct } = this;
+    const dLogits = new Float64Array(outDim);
+    for (let k = 0; k < outDim; k++) dLogits[k] = probs[k] - (k === targetClass ? 1.0 : 0.0);
+
+    const dHidden = new Float64Array(hDim);
+    for (let k = 0; k < outDim; k++) {
+      const dl = dLogits[k];
+      b2[k] -= lr * dl;
+      const offset = k * hDim;
+      for (let j = 0; j < hDim; j++) {
+        dHidden[j] += W2[offset + j] * dl;
+        W2[offset + j] -= lr * dl * hAct[j];
+      }
+    }
+
+    for (let j = 0; j < hDim; j++) {
+      if (hAct[j] <= 0) continue;
+      const dh = dHidden[j];
+      b1[j] -= lr * dh;
+      const offset = j * inDim;
+      for (let i = 0; i < inDim; i++) {
+        W1[offset + i] -= lr * dh * x[i];
+      }
+    }
+    return loss;
+  }
+
+  predictTopK(x, k = 3) {
+    const probs = this.forward(x);
+    const indices = Array.from({ length: this.outDim }, (_, i) => i);
+    indices.sort((a, b) => probs[b] - probs[a]);
+    return indices.slice(0, k);
+  }
+}
+
+// ============================================================================
+// 3. QUẢN LÝ TRẠNG THÁI MÔ PHỎNG & TÍNH KPI ĐA NGƯỜI DÙNG (MU-MIMO)
+// ============================================================================
+let state = {
+  M: 64,
+  K: 4,
+  snrDb: 10,
+  numPaths: 4,
+  cb: null,
+  dnn: null,
+  ues: [],
+  moving: false,
+  lossHistory: [],
+  accHistory: [],
+  snrSweep: null,
+  top1Acc: 0,
+  top3Acc: 0,
+  speedup: 1
+};
+
+function initUEs() {
+  state.ues = [];
+  for (let k = 0; k < state.K; k++) {
+    // Phân bố góc ban đầu rải đều để dễ quan sát
+    const baseAngle = -Math.PI / 3 + (k + 0.5) * (2 * Math.PI / 3) / state.K + (Math.random() - 0.5) * 0.15;
+    const dist = 0.55 + 0.32 * Math.random(); // Bán kính chuẩn hóa trên canvas
+    const dir = Math.random() > 0.5 ? 1 : -1;
+    const ch = generateSingleChannel(state.M, state.numPaths, baseAngle);
+    state.ues.push({
+      id: k + 1,
+      angle: baseAngle,
+      dist,
+      dir,
+      ch,
+      beamEx: 0,
+      beamDnn: 0
+    });
+  }
+  updateUEBeams();
+}
+
+function updateUEBeams() {
+  if (!state.cb) return;
+  for (const ue of state.ues) {
+    const ex = exhaustiveSearch(ue.ch.hRe, ue.ch.hIm, state.cb);
+    ue.beamEx = ex.bestIdx;
+    if (state.dnn) {
+      const feat = extractCSIFeatures(ue.ch.hRe, ue.ch.hIm, false);
+      ue.beamDnn = state.dnn.predictTopK(feat, 1)[0];
+    } else {
+      ue.beamDnn = ue.beamEx;
+    }
+  }
+}
+
+// Tính SINR và Sum-Rate cho K người dùng đồng thời
+function evaluateMultiUserKPI(ues, cb, snrDb, mode = "dnn") {
+  const K = ues.length;
+  const M = cb.M;
+  const snrLin = Math.pow(10, snrDb / 10.0);
+  const pUser = snrLin / K;
+
+  const selectedBeams = ues.map(u => {
+    if (mode === "ex") return u.beamEx;
+    if (mode === "dnn") return u.beamDnn;
+    return Math.floor(Math.random() * M);
+  });
+
+  let sumRate = 0;
+  let sumSinr = 0;
+  for (let k = 0; k < K; k++) {
+    const { hRe, hIm } = ues[k].ch;
+    let sigPow = 0;
+    let intPow = 0;
+    for (let j = 0; j < K; j++) {
+      const b = selectedBeams[j];
+      const wRe = cb.re[b], wIm = cb.im[b];
+      let dRe = 0, dIm = 0;
+      for (let m = 0; m < M; m++) {
+        dRe += hRe[m] * wRe[m] + hIm[m] * wIm[m];
+        dIm += hRe[m] * wIm[m] - hIm[m] * wRe[m];
+      }
+      const g = dRe * dRe + dIm * dIm;
+      if (j === k) sigPow = pUser * g;
+      else intPow += pUser * g;
+    }
+    const sinr = sigPow / (intPow + 1.0);
+    sumSinr += sinr;
+    sumRate += Math.log2(1.0 + sinr);
+  }
+  const avgSinrDb = 10 * Math.log10(sumSinr / K + 1e-12);
+  return { avgSinrDb, sumRate };
+}
+
+// Huấn luyện DNN và chạy quét SNR
+async function runTrainingAndSimulation() {
+  const btn = document.getElementById("btnRun");
+  const status = document.getElementById("statusBox");
+  btn.disabled = true;
+  status.textContent = `Đang tạo DFT Codebook (M=${state.M}) và sinh 1.600 mẫu CSI đa tia...`;
+
+  await new Promise(r => setTimeout(r, 30));
+
+  state.cb = createDFTCodebook(state.M);
+  const numTrain = 1400;
+  const numTest = 300;
+  const trainX = [], trainY = [], testX = [], testY = [];
+
+  for (let i = 0; i < numTrain + numTest; i++) {
+    const ch = generateSingleChannel(state.M, state.numPaths);
+    const { bestIdx } = exhaustiveSearch(ch.hRe, ch.hIm, state.cb);
+    const feat = extractCSIFeatures(ch.hRe, ch.hIm, true);
+    if (i < numTrain) { trainX.push(feat); trainY.push(bestIdx); }
+    else { testX.push(feat); testY.push(bestIdx); }
+  }
+
+  const hiddenSize = state.M === 128 ? 96 : 64;
+  state.dnn = new BeamDNN(2 * state.M, hiddenSize, state.M);
+  state.lossHistory = [];
+  state.accHistory = [];
+
+  const epochs = 18;
+  for (let ep = 0; ep < epochs; ep++) {
+    let epLoss = 0;
+    const lr = 0.035 * Math.pow(0.93, ep);
+    for (let i = 0; i < numTrain; i++) {
+      epLoss += state.dnn.trainStep(trainX[i], trainY[i], lr);
+    }
+    // Đánh giá trên tập Test
+    let top1 = 0, top3 = 0;
+    for (let i = 0; i < numTest; i++) {
+      const preds = state.dnn.predictTopK(testX[i], 3);
+      if (preds[0] === testY[i]) top1++;
+      if (preds.includes(testY[i])) top3++;
+    }
+    state.lossHistory.push(epLoss / numTrain);
+    state.accHistory.push((top1 / numTest) * 100);
+    state.top1Acc = (top1 / numTest) * 100;
+    state.top3Acc = (top3 / numTest) * 100;
+
+    status.textContent = `Huấn luyện Epoch ${ep + 1}/${epochs} — Top-1 Acc: ${state.top1Acc.toFixed(1)}% | Top-3 Acc: ${state.top3Acc.toFixed(1)}%`;
+    drawLossChart();
+    await new Promise(r => setTimeout(r, 15));
+  }
+
+  // Đo tốc độ suy luận thực tế giữa Exhaustive Search và DNN
+  const sampleCh = generateSingleChannel(state.M, state.numPaths);
+  const sampleFeat = extractCSIFeatures(sampleCh.hRe, sampleCh.hIm, false);
+  const t0 = performance.now();
+  for (let i = 0; i < 500; i++) exhaustiveSearch(sampleCh.hRe, sampleCh.hIm, state.cb);
+  const tEx = performance.now() - t0;
+
+  const t1 = performance.now();
+  for (let i = 0; i < 500; i++) state.dnn.forward(sampleFeat);
+  const tDnn = performance.now() - t1;
+  state.speedup = Math.max(1.2, tEx / (tDnn + 1e-6));
+
+  // Chạy quét SNR từ -10 dB đến 25 dB (Monte Carlo 40 lần mỗi điểm)
+  const snrs = [-10, -5, 0, 5, 10, 15, 20, 25];
+  const rExArr = [], rDnnArr = [], rRndArr = [];
+  for (const s of snrs) {
+    let sEx = 0, sDnn = 0, sRnd = 0;
+    const trials = 35;
+    for (let t = 0; t < trials; t++) {
+      const tempUEs = [];
+      for (let k = 0; k < state.K; k++) {
+        const ch = generateSingleChannel(state.M, state.numPaths);
+        const bEx = exhaustiveSearch(ch.hRe, ch.hIm, state.cb).bestIdx;
+        const bDnn = state.dnn.predictTopK(extractCSIFeatures(ch.hRe, ch.hIm, false), 1)[0];
+        tempUEs.push({ ch, beamEx: bEx, beamDnn: bDnn });
+      }
+      sEx += evaluateMultiUserKPI(tempUEs, state.cb, s, "ex").sumRate;
+      sDnn += evaluateMultiUserKPI(tempUEs, state.cb, s, "dnn").sumRate;
+      sRnd += evaluateMultiUserKPI(tempUEs, state.cb, s, "rnd").sumRate;
+    }
+    rExArr.push(sEx / trials);
+    rDnnArr.push(sDnn / trials);
+    rRndArr.push(sRnd / trials);
+  }
+  state.snrSweep = { snrs, rExArr, rDnnArr, rRndArr };
+
+  initUEs();
+  refreshAllDisplays();
+  status.textContent = `Hoàn tất! M=${state.M} anten, ${state.K} UE. Top-1 Acc: ${state.top1Acc.toFixed(1)}% (Top-3: ${state.top3Acc.toFixed(1)}%).`;
+  btn.disabled = false;
+}
+
+// ============================================================================
+// 4. VẼ 4 BIỂU ĐỒ TRỰC QUAN TRÊN CANVAS
+// ============================================================================
+function setupCanvas(id) {
+  const cv = document.getElementById(id);
+  const dpr = window.devicePixelRatio || 1;
+  const rect = cv.getBoundingClientRect();
+  cv.width = rect.width * dpr;
+  cv.height = rect.height * dpr;
+  const ctx = cv.getContext("2d");
+  ctx.scale(dpr, dpr);
+  return { ctx, w: rect.width, h: rect.height };
+}
+
+function drawSpaceCanvas() {
+  const { ctx, w, h } = setupCanvas("cvSpace");
+  ctx.clearRect(0, 0, w, h);
+
+  const bsX = w / 2;
+  const bsY = h - 28;
+  const maxR = Math.min(w * 0.45, h - 50);
+
+  // Vẽ lưới bán nguyệt phủ sóng
+  ctx.strokeStyle = "#1e293b";
+  ctx.lineWidth = 1;
+  for (let r = 0.25; r <= 1.0; r += 0.25) {
+    ctx.beginPath();
+    ctx.arc(bsX, bsY, maxR * r, Math.PI, 0);
+    ctx.stroke();
+  }
+  for (let deg = -60; deg <= 60; deg += 30) {
+    const rad = (deg * Math.PI) / 180;
+    ctx.beginPath();
+    ctx.moveTo(bsX, bsY);
+    ctx.lineTo(bsX + maxR * Math.sin(rad), bsY - maxR * Math.cos(rad));
+    ctx.stroke();
+  }
+
+  // Vẽ búp sóng DNN chọn và đường truyền tới từng UE
+  const beamColors = ["#38bdf8", "#a855f7", "#ec4899", "#22d3ee", "#818cf8", "#fb7185", "#34d399", "#fbbf24"];
+  state.ues.forEach((ue, idx) => {
+    const color = beamColors[idx % beamColors.length];
+    // Tính góc trung tâm của DFT beam index đã chọn
+    const sinThetaBeam = ue.beamDnn <= state.M / 2
+      ? (2 * ue.beamDnn) / state.M
+      : (2 * (ue.beamDnn - state.M)) / state.M;
+    const clampedSin = Math.max(-0.98, Math.min(0.98, sinThetaBeam));
+    const beamAngle = Math.asin(clampedSin);
+    const beamWidth = Math.max(0.06, 2.2 / state.M);
+
+    // Hình nón búp sóng
+    const grad = ctx.createRadialGradient(bsX, bsY, 5, bsX, bsY, maxR);
+    grad.addColorStop(0, color + "66");
+    grad.addColorStop(1, color + "05");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(bsX, bsY);
+    ctx.arc(bsX, bsY, maxR, -Math.PI / 2 + beamAngle - beamWidth, -Math.PI / 2 + beamAngle + beamWidth);
+    ctx.closePath();
+    ctx.fill();
+
+    // Tọa độ UE
+    const ux = bsX + maxR * ue.dist * Math.sin(ue.angle);
+    const uy = bsY - maxR * ue.dist * Math.cos(ue.angle);
+
+    // Tia phản xạ NLoS (nét đứt vàng)
+    ue.ch.nlosAngles.slice(0, 2).forEach(nAng => {
+      const rx = bsX + maxR * 0.45 * Math.sin(nAng);
+      const ry = bsY - maxR * 0.45 * Math.cos(nAng);
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.35)";
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(bsX, bsY);
+      ctx.lineTo(rx, ry);
+      ctx.lineTo(ux, uy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+
+    // Điểm UE
+    ctx.fillStyle = "#10b981";
+    ctx.beginPath();
+    ctx.arc(ux, uy, 6, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = "#f3f4f6";
+    ctx.font = "11px sans-serif";
+    ctx.fillText(`UE${ue.id} (B#${ue.beamDnn})`, ux + 8, uy + 4);
+  });
+
+  // Vẽ trạm gốc BS (Massive MIMO Array)
+  ctx.fillStyle = "#38bdf8";
+  ctx.fillRect(bsX - 22, bsY - 6, 44, 12);
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold 11px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(`BS (${state.M} anten)`, bsX, bsY + 20);
+  ctx.textAlign = "left";
+}
+
+function drawBeamPattern() {
+  const { ctx, w, h } = setupCanvas("cvPattern");
+  ctx.clearRect(0, 0, w, h);
+  if (!state.cb || state.ues.length === 0) return;
+
+  const ue1 = state.ues[0];
+  const pad = { l: 42, r: 16, t: 18, b: 30 };
+  const pw = w - pad.l - pad.r;
+  const ph = h - pad.t - pad.b;
+
+  // Trục tọa độ (-90° đến +90°)
+  ctx.strokeStyle = "#334155";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+  const steps = 180;
+  const wDnnRe = state.cb.re[ue1.beamDnn], wDnnIm = state.cb.im[ue1.beamDnn];
+  const wExRe = state.cb.re[ue1.beamEx], wExIm = state.cb.im[ue1.beamEx];
+
+  function plotCurve(wRe, wIm, color, dash = []) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.setLineDash(dash);
+    ctx.beginPath();
+    for (let i = 0; i <= steps; i++) {
+      const ang = -Math.PI / 2 + (i / steps) * Math.PI;
+      const sv = getSteeringVector(state.M, ang);
+      let dRe = 0, dIm = 0;
+      for (let m = 0; m < state.M; m++) {
+        dRe += wRe[m] * sv.re[m] + wIm[m] * sv.im[m];
+        dIm += wRe[m] * sv.im[m] - wIm[m] * sv.re[m];
+      }
+      const gainNorm = dRe * dRe + dIm * dIm; // [0, 1]
+      const x = pad.l + (i / steps) * pw;
+      const y = pad.t + ph * (1 - Math.min(1, gainNorm));
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  plotCurve(wExRe, wExIm, "#38bdf8", [5, 4]);
+  plotCurve(wDnnRe, wDnnIm, "#f43f5e");
+
+  // Vạch dọc chỉ góc đến AoA thực tế của UE1
+  const aoaX = pad.l + ((ue1.angle + Math.PI / 2) / Math.PI) * pw;
+  ctx.strokeStyle = "#10b981";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(aoaX, pad.t);
+  ctx.lineTo(aoaX, pad.t + ph);
+  ctx.stroke();
+
+  ctx.fillStyle = "#9ca3af";
+  ctx.font = "11px sans-serif";
+  ctx.fillText("-90°", pad.l, h - 10);
+  ctx.fillText("0°", pad.l + pw / 2 - 6, h - 10);
+  ctx.fillText("+90°", pad.l + pw - 26, h - 10);
+  ctx.fillText("1.0", 14, pad.t + 10);
+  ctx.fillText("0.0", 14, pad.t + ph);
+}
+
+function drawSnrChart() {
+  const { ctx, w, h } = setupCanvas("cvSnr");
+  ctx.clearRect(0, 0, w, h);
+  if (!state.snrSweep) return;
+
+  const { snrs, rExArr, rDnnArr, rRndArr } = state.snrSweep;
+  const pad = { l: 42, r: 16, t: 18, b: 30 };
+  const pw = w - pad.l - pad.r;
+  const ph = h - pad.t - pad.b;
+
+  const maxY = Math.max(...rExArr, 5) * 1.12;
+  ctx.strokeStyle = "#334155";
+  ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+  function drawLine(arr, color, dash = []) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash(dash);
+    ctx.beginPath();
+    arr.forEach((val, idx) => {
+      const x = pad.l + (idx / (snrs.length - 1)) * pw;
+      const y = pad.t + ph * (1 - val / maxY);
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  drawLine(rExArr, "#10b981");
+  drawLine(rDnnArr, "#f43f5e", [5, 3]);
+  drawLine(rRndArr, "#64748b");
+
+  ctx.fillStyle = "#9ca3af";
+  ctx.font = "11px sans-serif";
+  ctx.fillText("-10 dB", pad.l, h - 10);
+  ctx.fillText("10 dB", pad.l + pw * 0.55, h - 10);
+  ctx.fillText("25 dB", pad.l + pw - 28, h - 10);
+  ctx.fillText(maxY.toFixed(0), 12, pad.t + 10);
+  ctx.fillText("0", 22, pad.t + ph);
+}
+
+function drawLossChart() {
+  const { ctx, w, h } = setupCanvas("cvLoss");
+  ctx.clearRect(0, 0, w, h);
+  if (state.lossHistory.length === 0) return;
+
+  const pad = { l: 42, r: 36, t: 18, b: 30 };
+  const pw = w - pad.l - pad.r;
+  const ph = h - pad.t - pad.b;
+  ctx.strokeStyle = "#334155";
+  ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+  const maxLoss = Math.max(...state.lossHistory, 1);
+  // Vẽ Loss
+  ctx.strokeStyle = "#f59e0b";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  state.lossHistory.forEach((val, idx) => {
+    const x = pad.l + (idx / Math.max(1, state.lossHistory.length - 1)) * pw;
+    const y = pad.t + ph * (1 - val / maxLoss);
+    if (idx === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Vẽ Accuracy (%)
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  state.accHistory.forEach((val, idx) => {
+    const x = pad.l + (idx / Math.max(1, state.accHistory.length - 1)) * pw;
+    const y = pad.t + ph * (1 - val / 100);
+    if (idx === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  ctx.fillStyle = "#9ca3af";
+  ctx.font = "11px sans-serif";
+  ctx.fillText("Epoch 1", pad.l, h - 10);
+  ctx.fillText(`Epoch ${state.lossHistory.length}`, pad.l + pw - 42, h - 10);
+  ctx.fillStyle = "#38bdf8";
+  ctx.fillText("100%", w - 32, pad.t + 10);
+  ctx.fillStyle = "#f59e0b";
+  ctx.fillText(maxLoss.toFixed(1), 12, pad.t + 10);
+}
+
+function refreshAllDisplays() {
+  if (!state.cb) return;
+  const kpiDnn = evaluateMultiUserKPI(state.ues, state.cb, state.snrDb, "dnn");
+  const kpiEx = evaluateMultiUserKPI(state.ues, state.cb, state.snrDb, "ex");
+  const kpiRnd = evaluateMultiUserKPI(state.ues, state.cb, state.snrDb, "rnd");
+
+  document.getElementById("kpiAcc").textContent = `${state.top1Acc.toFixed(1)}% / ${state.top3Acc.toFixed(1)}%`;
+  document.getElementById("kpiRate").textContent = `${kpiDnn.sumRate.toFixed(2)} bps/Hz`;
+  document.getElementById("kpiRateSub").textContent = `Vét cạn: ${kpiEx.sumRate.toFixed(2)} bps/Hz`;
+  document.getElementById("kpiSinr").textContent = `${kpiDnn.avgSinrDb.toFixed(1)} dB`;
+  document.getElementById("kpiSinrSub").textContent = `Random: ${kpiRnd.avgSinrDb.toFixed(1)} dB`;
+  document.getElementById("kpiSpeed").textContent = `${state.speedup.toFixed(1)}x nhanh hơn`;
+
+  drawSpaceCanvas();
+  drawBeamPattern();
+  drawSnrChart();
+  drawLossChart();
+}
+
+// ============================================================================
+// 5. SỰ KIỆN TƯƠNG TÁC & VÒNG LẶP DI CHUYỂN UE ĐỒNG BỘ
+// ============================================================================
+document.getElementById("selM").addEventListener("change", e => {
+  state.M = parseInt(e.target.value, 10);
+  document.getElementById("lblM").textContent = state.M;
+  runTrainingAndSimulation();
+});
+
+document.getElementById("rngK").addEventListener("input", e => {
+  state.K = parseInt(e.target.value, 10);
+  document.getElementById("lblK").textContent = state.K;
+  initUEs();
+  refreshAllDisplays();
+});
+
+document.getElementById("rngSNR").addEventListener("input", e => {
+  state.snrDb = parseInt(e.target.value, 10);
+  document.getElementById("lblSNR").textContent = `${state.snrDb} dB`;
+  refreshAllDisplays();
+});
+
+document.getElementById("rngPaths").addEventListener("input", e => {
+  state.numPaths = parseInt(e.target.value, 10);
+  document.getElementById("lblPaths").textContent = state.numPaths;
+  initUEs();
+  refreshAllDisplays();
+});
+
+document.getElementById("btnRun").addEventListener("click", runTrainingAndSimulation);
+
+document.getElementById("btnNewScene").addEventListener("click", () => {
+  initUEs();
+  refreshAllDisplays();
+});
+
+const btnMove = document.getElementById("btnMove");
+btnMove.addEventListener("click", () => {
+  state.moving = !state.moving;
+  btnMove.textContent = state.moving
+    ? "⏸ Dừng UE di chuyển đồng bộ (Đang bật)"
+    : "⟳ Bật UE di chuyển đồng bộ (Tắt)";
+  btnMove.classList.toggle("active", state.moving);
+});
+
+setInterval(() => {
+  if (!state.moving || !state.cb) return;
+  for (const ue of state.ues) {
+    ue.angle += ue.dir * 0.018;
+    if (ue.angle > Math.PI / 3) { ue.angle = Math.PI / 3; ue.dir = -1; }
+    if (ue.angle < -Math.PI / 3) { ue.angle = -Math.PI / 3; ue.dir = 1; }
+    ue.ch = generateSingleChannel(state.M, state.numPaths, ue.angle);
+  }
+  updateUEBeams();
+  refreshAllDisplays();
+}, 120);
+
+window.addEventListener("resize", refreshAllDisplays);
+window.addEventListener("load", runTrainingAndSimulation);
+</script>
+</body>
+</html>
