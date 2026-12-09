@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Đề tài 6 (3D): AI Tối ưu Beamforming cho Massive MIMO 5G</title>
+  <title>Đề tài 6 (3D Mở Rộng): AI Tối ưu Beamforming Massive MIMO 5G Đô Thị</title>
   <style>
     :root {
-      --bg: #060b16;
+      --bg: #050a14;
       --panel: #0f172a;
       --panel-border: #1e293b;
       --text: #f8fafc;
@@ -50,7 +50,7 @@
     }
     .layout {
       display: grid;
-      grid-template-columns: 310px 1fr;
+      grid-template-columns: 315px 1fr;
       gap: 12px;
     }
     @media (max-width: 980px) {
@@ -98,13 +98,13 @@
       border: none;
       border-radius: 8px;
       font-weight: 600;
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       cursor: pointer;
       transition: 0.18s;
       margin-bottom: 6px;
       text-align: center;
     }
-    .btn-primary { background: var(--accent); color: #060b16; }
+    .btn-primary { background: var(--accent); color: #050a14; }
     .btn-primary:hover { background: #7dd3fc; }
     .btn-secondary {
       background: #1e293b;
@@ -153,7 +153,7 @@
     .kpi-sub { font-size: 0.72rem; color: var(--success); margin-top: 2px; }
     .viz-grid {
       display: grid;
-      grid-template-columns: 1.22fr 0.78fr;
+      grid-template-columns: 1.25fr 0.75fr;
       gap: 12px;
     }
     @media (max-width: 1050px) {
@@ -161,13 +161,13 @@
     }
     canvas {
       width: 100%;
-      height: 285px;
+      height: 280px;
       background: #050912;
       border-radius: 8px;
       border: 1px solid #1e293b;
       display: block;
     }
-    #cv3D { cursor: grab; height: 365px; touch-action: none; }
+    #cv3D { cursor: grab; height: 390px; touch-action: none; }
     #cv3D:active { cursor: grabbing; }
     .cam-bar {
       display: flex;
@@ -189,7 +189,7 @@
     }
     .cam-btn:hover { border-color: var(--accent); color: #fff; }
     .status-bar {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--warn);
       background: rgba(245, 158, 11, 0.1);
       border: 1px solid rgba(245, 158, 11, 0.3);
@@ -207,27 +207,42 @@
     }
     .legend span { display: inline-flex; align-items: center; gap: 4px; }
     .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .table-wrap {
+      max-height: 205px;
+      overflow-y: auto;
+      margin-top: 7px;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+    }
     .ue-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.74rem;
-      margin-top: 7px;
+      font-size: 0.73rem;
     }
-    .ue-table th, .ue-table td {
-      padding: 4px 5px;
+    .ue-table th {
+      position: sticky;
+      top: 0;
+      background: #0b1324;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 5px 6px;
       border-bottom: 1px solid #1e293b;
       text-align: left;
     }
-    .ue-table th { color: var(--muted); font-weight: 600; }
+    .ue-table td {
+      padding: 4px 6px;
+      border-bottom: 1px solid #1e293b;
+      text-align: left;
+    }
     .ue-row { cursor: pointer; }
     .ue-row:hover { background: rgba(56, 189, 248, 0.08); }
-    .ue-row.selected { background: rgba(56, 189, 248, 0.18); }
+    .ue-row.selected { background: rgba(56, 189, 248, 0.2); }
     .tag-los {
       background: rgba(16, 185, 129, 0.18);
       color: #34d399;
       padding: 1px 5px;
       border-radius: 4px;
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       font-weight: 600;
     }
     .tag-nlos {
@@ -235,7 +250,7 @@
       color: #fbbf24;
       padding: 1px 5px;
       border-radius: 4px;
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       font-weight: 600;
     }
   </style>
@@ -244,22 +259,22 @@
 
 <header>
   <div>
-    <h1>Đề tài 6 (3D): AI Tối ưu Beamforming cho Massive MIMO 5G</h1>
-    <p>Mô phỏng đô thị 3D thời gian thực • Kênh đa tia Saleh-Valenzuela (LoS/NLoS) • DFT Codebook & DNN</p>
+    <h1>Đề tài 6 (3D Mở Rộng): AI Tối ưu Beamforming Massive MIMO 5G Đô Thị</h1>
+    <p>Không gian đô thị rộng (14 Cao ốc • 5 Trạm 5G • Tối đa 16 UE) • Kênh đa tia Saleh-Valenzuela • DFT Codebook & DNN</p>
   </div>
   <div class="badge-group">
-    <span class="badge">3D Interactive Digital Twin</span>
-    <span class="badge">Kéo chuột xoay 360° • Cuộn để Zoom</span>
+    <span class="badge">5 Trạm gNodeB • 14 Tòa nhà</span>
+    <span class="badge">Kéo xoay 360° • Cuộn Zoom</span>
   </div>
 </header>
 
 <div class="layout">
   <!-- BẢNG ĐIỀU KHIỂN -->
   <aside class="card">
-    <h2>Cấu hình hệ thống & 3D</h2>
+    <h2>Cấu hình mạng & Đô thị 3D</h2>
 
     <div class="control-group">
-      <label>Số anten trạm gốc BS (M): <span id="lblM">64</span></label>
+      <label>Số anten trạm gốc chính (M): <span id="lblM">64</span></label>
       <select id="selM">
         <option value="32">32 anten (ULA - 32 DFT Beams)</option>
         <option value="64" selected>64 anten (Chuẩn 5G - 64 Beams)</option>
@@ -268,13 +283,13 @@
     </div>
 
     <div class="control-group">
-      <label>Số người dùng (UE mặt đất + UAV): <span id="lblK">4</span></label>
-      <input type="range" id="rngK" min="1" max="8" value="4" />
+      <label>Số người dùng trong đô thị (UE): <span id="lblK">8</span></label>
+      <input type="range" id="rngK" min="1" max="16" value="8" />
     </div>
 
     <div class="control-group">
-      <label>Tỷ số tín hiệu/nhiễu SNR: <span id="lblSNR">12 dB</span></label>
-      <input type="range" id="rngSNR" min="-10" max="25" step="5" value="12" />
+      <label>Tỷ số tín hiệu/nhiễu SNR: <span id="lblSNR">15 dB</span></label>
+      <input type="range" id="rngSNR" min="-10" max="25" step="5" value="15" />
     </div>
 
     <div class="control-group">
@@ -283,34 +298,37 @@
     </div>
 
     <div class="control-group">
-      <label>Kịch bản đô thị 3D:</label>
+      <label>Kịch bản đô thị diện rộng:</label>
       <div class="preset-grid">
-        <button class="btn-preset" id="preUrban">Đô thị 3D</button>
-        <button class="btn-preset" id="preShadow">Che khuất NLoS</button>
-        <button class="btn-preset" id="preCross">Giao thoa gần</button>
+        <button class="btn-preset" id="preUrban">Đô thị rộng</button>
+        <button class="btn-preset" id="preShadow">Cao ốc NLoS</button>
+        <button class="btn-preset" id="preDense">Mật độ cao</button>
       </div>
     </div>
 
-    <button class="btn btn-primary" id="btnRun">▶ Huấn luyện lại DNN & Quét SNR</button>
-    <button class="btn btn-secondary active" id="btnObstacles">🏢 Tòa nhà 3D & Trạm phụ (Bật)</button>
-    <button class="btn btn-secondary active" id="btnMove">⏸ UE & UAV di chuyển 3D (Bật)</button>
-    <button class="btn btn-secondary" id="btnNewMap">↻ Sinh cụm tòa nhà 3D mới</button>
+    <button class="btn btn-primary" id="btnRun">▶ Huấn luyện DNN & Quét SNR</button>
+    <button class="btn btn-secondary active" id="btnObstacles">🏢 14 Tòa nhà & 5 Trạm 5G (Bật)</button>
+    <button class="btn btn-secondary active" id="btnMove">⏸ UE & UAV di chuyển (Bật)</button>
+    <button class="btn btn-secondary" id="btnOrbit">🔄 Tự động xoay Camera 360° (Tắt)</button>
+    <button class="btn btn-secondary" id="btnNewMap">↻ Quy hoạch lại cụm tòa nhà mới</button>
 
     <div class="status-bar" id="statusBox">
-      Đang khởi tạo mô hình 3D và huấn luyện mạng DNN...
+      Đang khởi tạo đô thị 3D diện rộng và huấn luyện mạng DNN...
     </div>
 
-    <table class="ue-table">
-      <thead>
-        <tr>
-          <th>Thiết bị (Độ cao)</th>
-          <th>Kênh</th>
-          <th>Beam AI/VC</th>
-          <th>SINR</th>
-        </tr>
-      </thead>
-      <tbody id="ueTableBody"></tbody>
-    </table>
+    <div class="table-wrap">
+      <table class="ue-table">
+        <thead>
+          <tr>
+            <th>Thiết bị</th>
+            <th>Kênh</th>
+            <th>Beam</th>
+            <th>SINR</th>
+          </tr>
+        </thead>
+        <tbody id="ueTableBody"></tbody>
+      </table>
+    </div>
   </aside>
 
   <!-- KHU VỰC KPI & 4 BIỂU ĐỒ -->
@@ -339,27 +357,27 @@
     </div>
 
     <div class="viz-grid">
-      <!-- BIỂU ĐỒ 1: KHÔNG GIAN ĐÔ THỊ 3D TƯƠNG TÁC -->
+      <!-- BIỂU ĐỒ 1: KHÔNG GIAN ĐÔ THỊ 3D DIỆN RỘNG -->
       <div class="card">
         <h2>
-          <span>1. Không gian 3D Massive MIMO, Tòa nhà & Búp sóng nón</span>
+          <span>1. Không gian 3D Đô thị rộng, 5 Trạm Anten & Chùm sóng Massive MIMO</span>
         </h2>
         <canvas id="cv3D"></canvas>
         <div class="cam-bar">
           <div class="cam-btns">
-            <button class="cam-btn" id="camIso">🎥 Góc nhìn 3D chuẩn</button>
-            <button class="cam-btn" id="camTower">📡 Góc nhìn từ Tháp BS</button>
+            <button class="cam-btn" id="camIso">🎥 Toàn cảnh 3D</button>
+            <button class="cam-btn" id="camTower">📡 Góc nhìn Tháp BS</button>
             <button class="cam-btn" id="camTop">🛰️ Nhìn từ trên cao</button>
             <button class="cam-btn" id="camZoomIn">➕ Zoom +</button>
             <button class="cam-btn" id="camZoomOut">➖ Zoom -</button>
           </div>
-          <span style="font-size:0.71rem; color:#94a3b8;">Kéo chuột để xoay 360° • Click UE để chọn</span>
+          <span style="font-size:0.71rem; color:#94a3b8;">Kéo chuột xoay 360° • Click UE để xem Beam</span>
         </div>
         <div class="legend">
-          <span><i class="dot" style="background:#38bdf8"></i>Chùm sóng 3D (DNN)</span>
-          <span><i class="dot" style="background:#f59e0b"></i>Tia phản xạ 3D qua tường tòa nhà</span>
+          <span><i class="dot" style="background:#38bdf8"></i>Chùm sóng 3D (gNodeB-1)</span>
+          <span><i class="dot" style="background:#f59e0b"></i>Tia phản xạ NLoS qua cao ốc</span>
           <span><i class="dot" style="background:#f43f5e"></i>Tia LoS bị tòa nhà chặn</span>
-          <span><i class="dot" style="background:#a855f7"></i>Trạm Small Cell</span>
+          <span><i class="dot" style="background:#a855f7"></i>4 Trạm gNodeB vệ tinh</span>
         </div>
       </div>
 
@@ -402,7 +420,7 @@
 
 <script>
 // ============================================================================
-// 1. TOÁN HỌC MẢNG ANTEN ULA, DFT CODEBOOK & KÊNH 3D SALEH-VALENZUELA
+// 1. TOÁN HỌC MẢNG ANTEN ULA, DFT CODEBOOK & DÒ TIA 3D TRONG ĐÔ THỊ RỘNG
 // ============================================================================
 function randn() {
   let u = 0, v = 0;
@@ -440,37 +458,35 @@ function getSteeringVector(M, theta) {
   return { re, im };
 }
 
-// Kiểm tra tia 3D từ BS (0, 0, zBs) tới UE (ux, uy, zUe) có bị tòa nhà 3D chắn không
+// Thuật toán Liang-Barsky kiểm tra giao cắt tia 3D từ BS(0,0,zBs) tới UE(ux,uy,zUe) với khối tòa nhà
 function rayBlockedByBuilding3D(ux, uy, zUe, zBs, b) {
-  // Kiểm tra giao cắt hình chiếu 2D trên mặt đất
-  function ccw(ax, ay, bx, by, cx, cy) {
-    return (cy - ay) * (bx - ax) > (by - ay) * (cx - ax);
+  let t0 = 0.0, t1 = 1.0;
+  const p = [-ux, ux, -uy, uy];
+  const q = [-b.x1, b.x2, -b.y1, b.y2];
+
+  for (let i = 0; i < 4; i++) {
+    if (Math.abs(p[i]) < 1e-9) {
+      if (q[i] < 0) return false;
+    } else {
+      const r = q[i] / p[i];
+      if (p[i] < 0) {
+        if (r > t1) return false;
+        if (r > t0) t0 = r;
+      } else {
+        if (r < t0) return false;
+        if (r < t1) t1 = r;
+      }
+    }
   }
-  function segInt(ax, ay, bx, by, cx, cy, dx, dy) {
-    return (ccw(ax, ay, cx, cy, dx, dy) !== ccw(bx, by, cx, cy, dx, dy)) &&
-           (ccw(ax, ay, bx, by, cx, cy) !== ccw(ax, ay, bx, by, dx, dy));
-  }
-  const rx = b.x1, ry = b.y1, rw = b.x2 - b.x1, rh = b.y2 - b.y1;
-  const inside = (ux >= rx && ux <= b.x2 && uy >= ry && uy <= b.y2);
-  const hit2D = inside ||
-    segInt(0, 0, ux, uy, rx, ry, b.x2, ry) ||
-    segInt(0, 0, ux, uy, b.x2, ry, b.x2, b.y2) ||
-    segInt(0, 0, ux, uy, b.x2, b.y2, rx, b.y2) ||
-    segInt(0, 0, ux, uy, rx, b.y2, rx, ry);
+  if (t0 > t1) return false;
 
-  if (!hit2D) return false;
-
-  // Tính độ cao của tia tại điểm chạm mặt trước tòa nhà (tỷ lệ khoảng cách t)
-  const distTotal = Math.hypot(ux, uy) + 1e-6;
-  const bCenterDist = Math.hypot((b.x1 + b.x2) * 0.5, (b.y1 + b.y2) * 0.5);
-  const t = Math.min(1.0, Math.max(0.05, bCenterDist / distTotal));
-  const rayHeightAtBuilding = zBs + t * (zUe - zBs);
-
-  // Nếu tòa nhà cao hơn độ cao tia truyền (ví dụ UAV bay cao sẽ vượt qua nóc tòa nhà thấp!)
-  return b.h > rayHeightAtBuilding;
+  // Độ cao tia truyền tại mặt cắt đầu tiên của tòa nhà
+  const rayHeight = zBs + t0 * (zUe - zBs);
+  return b.h > rayHeight;
 }
 
-const BS_HEIGHT = 0.22; // Chiều cao cột anten 5G gNodeB trong không gian chuẩn hóa
+const BS_HEIGHT = 0.28; // Chiều cao tháp Macro gNodeB-1 trung tâm
+const MAX_RANGE = 2.05; // Bán kính vùng phủ rộng
 
 function generateUrban3DChannel(M, numPaths, thetaLos, distNorm, zUe, obstaclesEnabled, buildings) {
   const hRe = new Float64Array(M);
@@ -500,24 +516,33 @@ function generateUrban3DChannel(M, numPaths, thetaLos, distNorm, zUe, obstaclesE
 
   const activeReflections = [];
   if (obstaclesEnabled && buildings && buildings.length > 0) {
-    buildings.forEach((b, idx) => {
-      if (b === blockingBuilding) return;
-      // Điểm phản xạ 3D trên tường tòa nhà
-      const refX = (b.x1 + b.x2) * 0.5;
+    // Chọn 4 tòa nhà lân cận UE nhất làm bề mặt phản xạ đa tia chính
+    const candidates = buildings
+      .filter(b => b !== blockingBuilding)
+      .map(b => {
+        const cx = (b.x1 + b.x2) * 0.5;
+        const cy = (b.y1 + b.y2) * 0.5;
+        return { b, cx, cy, distToUe: Math.hypot(cx - ux, cy - uy) };
+      })
+      .sort((a, b) => a.distToUe - b.distToUe)
+      .slice(0, 4);
+
+    candidates.forEach((item, idx) => {
+      const { b, cx } = item;
       const refY = b.y1;
-      const refZ = Math.min(b.h * 0.75, Math.max(0.06, (BS_HEIGHT + zUe) * 0.5));
-      const refAngle = Math.atan2(refX, Math.max(0.08, refY));
+      const refZ = Math.min(b.h * 0.72, Math.max(0.06, (BS_HEIGHT + zUe) * 0.5));
+      const refAngle = Math.atan2(cx, Math.max(0.1, refY));
       const svRef = getSteeringVector(M, refAngle);
-      const refGain = isBlocked ? (0.82 / (1 + idx * 0.22)) : (0.24 / (1 + idx * 0.3));
+      const refGain = isBlocked ? (0.84 / (1 + idx * 0.25)) : (0.24 / (1 + idx * 0.35));
       for (let m = 0; m < M; m++) {
         hRe[m] += refGain * svRef.re[m];
         hIm[m] += refGain * svRef.im[m];
       }
-      activeReflections.push({ refX, refY, refZ, refAngle, refGain });
+      activeReflections.push({ refX: cx, refY, refZ, refAngle, refGain });
     });
   } else {
     for (let p = 1; p < numPaths; p++) {
-      const thNlos = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, thetaLos + (p % 2 === 0 ? 1 : -1) * (0.26 + 0.14 * p)));
+      const thNlos = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, thetaLos + (p % 2 === 0 ? 1 : -1) * (0.25 + 0.14 * p)));
       const sv = getSteeringVector(M, thNlos);
       const w = 0.22 / Math.sqrt(p);
       for (let m = 0; m < M; m++) {
@@ -525,8 +550,8 @@ function generateUrban3DChannel(M, numPaths, thetaLos, distNorm, zUe, obstaclesE
         hIm[m] += w * sv.im[m];
       }
       activeReflections.push({
-        refX: Math.sin(thNlos) * 0.48,
-        refY: Math.cos(thNlos) * 0.48,
+        refX: Math.sin(thNlos) * (distNorm * 0.6),
+        refY: Math.cos(thNlos) * (distNorm * 0.6),
         refZ: 0.08,
         refAngle: thNlos,
         refGain: w
@@ -654,19 +679,21 @@ class BeamDNN {
 }
 
 // ============================================================================
-// 3. QUẢN LÝ KHÔNG GIAN 3D, TÒA NHÀ & NGƯỜI DÙNG (MẶT ĐẤT + UAV BAY CAO)
+// 3. QUY HOẠCH ĐÔ THỊ RỘNG (14 TÒA NHÀ, 5 THÁP ANTEN, TỐI ĐA 16 UE)
 // ============================================================================
 const UE_PROFILES = [
-  { icon: "🚗", label: "V2X Car", z: 0.015, altText: "2m" },
-  { icon: "🚁", label: "5G UAV", z: 0.25, altText: "60m" },
+  { icon: "🚗", label: "V2X Car", z: 0.016, altText: "2m" },
+  { icon: "🚁", label: "5G UAV", z: 0.30, altText: "75m" },
   { icon: "📱", label: "5G Phone", z: 0.012, altText: "1.5m" },
-  { icon: "🚐", label: "5G Bus", z: 0.022, altText: "3m" }
+  { icon: "🚌", label: "5G Bus", z: 0.025, altText: "3.5m" },
+  { icon: "🛵", label: "Smart Bike", z: 0.014, altText: "1.5m" },
+  { icon: "🛸", label: "Cargo Drone", z: 0.24, altText: "60m" }
 ];
 
 let state = {
   M: 64,
-  K: 4,
-  snrDb: 12,
+  K: 8,
+  snrDb: 15,
   numPaths: 4,
   cb: null,
   dnn: null,
@@ -676,6 +703,7 @@ let state = {
   ues: [],
   selectedUeIdx: 0,
   moving: true,
+  autoOrbit: false,
   wavePhase: 0,
   lossHistory: [],
   accHistory: [],
@@ -683,78 +711,85 @@ let state = {
   top1Acc: 0,
   top3Acc: 0,
   speedup: 1,
-  // Tham số Camera 3D
   cam: {
-    yaw: -0.42,
-    pitch: 0.48,
-    dist: 1.68,
+    yaw: -0.38,
+    pitch: 0.50,
+    dist: 2.95,
     targetX: 0,
-    targetY: 0.52,
-    targetZ: 0.08
+    targetY: 1.02,
+    targetZ: 0.10
   }
 };
 
-function generateBuildings3D(mode = "default") {
-  if (mode === "shadow") {
-    state.buildings = [
-      { x1: -0.48, x2: -0.22, y1: 0.36, y2: 0.52, h: 0.28, name: "Tháp A", floors: 22 },
-      { x1: 0.20, x2: 0.48, y1: 0.35, y2: 0.52, h: 0.32, name: "Tháp B", floors: 25 },
-      { x1: -0.14, x2: 0.14, y1: 0.62, y2: 0.78, h: 0.36, name: "Landmark C", floors: 28 },
-      { x1: -0.74, x2: -0.54, y1: 0.55, y2: 0.72, h: 0.16, name: "Khối D", floors: 12 },
-      { x1: 0.54, x2: 0.74, y1: 0.55, y2: 0.72, h: 0.18, name: "Khối E", floors: 14 }
-    ];
-  } else {
-    state.buildings = [
-      { x1: -0.52, x2: -0.28, y1: 0.38, y2: 0.54, h: 0.26, name: "Tòa nhà A", floors: 20 },
-      { x1: 0.28, x2: 0.52, y1: 0.38, y2: 0.54, h: 0.30, name: "Tòa nhà B", floors: 24 },
-      { x1: -0.13, x2: 0.13, y1: 0.66, y2: 0.80, h: 0.35, name: "Tháp C", floors: 28 },
-      { x1: -0.76, x2: -0.58, y1: 0.24, y2: 0.40, h: 0.14, name: "Khu D", floors: 10 },
-      { x1: 0.58, x2: 0.76, y1: 0.24, y2: 0.40, h: 0.15, name: "Khu E", floors: 11 }
-    ];
-  }
+// Dựng 14 tòa nhà cao tầng chia theo các ô phố rộng và 4 trạm gNodeB vệ tinh
+function generateWideCityLayout(mode = "default") {
+  const heightBoost = mode === "shadow" ? 1.25 : 1.0;
+  state.buildings = [
+    // Hàng phố 1 (gần trạm chính, Y = 0.42 -> 0.62)
+    { x1: -1.15, x2: -0.88, y1: 0.42, y2: 0.62, h: 0.18 * heightBoost, name: "Khối A1", floors: 14 },
+    { x1: -0.62, x2: -0.34, y1: 0.44, y2: 0.64, h: 0.26 * heightBoost, name: "Tháp A2", floors: 20 },
+    { x1: 0.34, x2: 0.62, y1: 0.44, y2: 0.64, h: 0.28 * heightBoost, name: "Tháp B1", floors: 22 },
+    { x1: 0.88, x2: 1.15, y1: 0.42, y2: 0.62, h: 0.19 * heightBoost, name: "Khối B2", floors: 15 },
 
+    // Hàng phố 2 (khu trung tâm, Y = 0.86 -> 1.10)
+    { x1: -1.48, x2: -1.18, y1: 0.86, y2: 1.08, h: 0.22 * heightBoost, name: "Khu C1", floors: 17 },
+    { x1: -0.88, x2: -0.58, y1: 0.88, y2: 1.12, h: 0.34 * heightBoost, name: "Landmark C2", floors: 28 },
+    { x1: -0.16, x2: 0.16, y1: 0.86, y2: 1.08, h: 0.38 * heightBoost, name: "Tháp Trung Tâm", floors: 32 },
+    { x1: 0.58, x2: 0.88, y1: 0.88, y2: 1.12, h: 0.32 * heightBoost, name: "Landmark C3", floors: 26 },
+    { x1: 1.18, x2: 1.48, y1: 0.86, y2: 1.08, h: 0.21 * heightBoost, name: "Khu C4", floors: 16 },
+
+    // Hàng phố 3 (vành đai ngoài, Y = 1.34 -> 1.62)
+    { x1: -1.25, x2: -0.92, y1: 1.34, y2: 1.58, h: 0.25 * heightBoost, name: "Tháp D1", floors: 19 },
+    { x1: -0.56, x2: -0.26, y1: 1.38, y2: 1.64, h: 0.30 * heightBoost, name: "Tháp D2", floors: 24 },
+    { x1: 0.26, x2: 0.56, y1: 1.38, y2: 1.64, h: 0.31 * heightBoost, name: "Tháp D3", floors: 25 },
+    { x1: 0.92, x2: 1.25, y1: 1.34, y2: 1.58, h: 0.24 * heightBoost, name: "Tháp D4", floors: 18 },
+    { x1: -0.15, x2: 0.15, y1: 1.68, y2: 1.88, h: 0.27 * heightBoost, name: "Tháp Bắc E1", floors: 21 }
+  ];
+
+  // 4 trạm gNodeB vệ tinh (Micro/Small Cells) bố trí quanh đô thị rộng
   state.neighborStations = [
-    { x: -0.86, y: 0.52, h: 0.16, name: "gNodeB-2" },
-    { x: 0.86, y: 0.52, h: 0.16, name: "gNodeB-3" }
+    { x: -1.55, y: 0.65, h: 0.20, name: "gNodeB-2 (Tây)" },
+    { x: 1.55, y: 0.65, h: 0.20, name: "gNodeB-3 (Đông)" },
+    { x: -1.28, y: 1.68, h: 0.20, name: "gNodeB-4 (Tây Bắc)" },
+    { x: 1.28, y: 1.68, h: 0.20, name: "gNodeB-5 (Đông Bắc)" }
   ];
 }
 
-function randomizeBuildings3D() {
-  state.buildings = [
-    { x1: -0.56 + (Math.random() - 0.5) * 0.12, x2: -0.30, y1: 0.35, y2: 0.52, h: 0.22 + Math.random() * 0.14, name: "Tháp A", floors: 21 },
-    { x1: 0.28, x2: 0.54 + (Math.random() - 0.5) * 0.12, y1: 0.35, y2: 0.52, h: 0.24 + Math.random() * 0.14, name: "Tháp B", floors: 23 },
-    { x1: -0.15, x2: 0.15, y1: 0.62 + (Math.random() - 0.5) * 0.1, y2: 0.78, h: 0.30 + Math.random() * 0.12, name: "Tháp C", floors: 27 },
-    { x1: -0.75, x2: -0.56, y1: 0.22 + Math.random() * 0.25, y2: 0.58, h: 0.14 + Math.random() * 0.08, name: "Khối D", floors: 12 },
-    { x1: 0.56, x2: 0.75, y1: 0.22 + Math.random() * 0.25, y2: 0.58, h: 0.14 + Math.random() * 0.08, name: "Khối E", floors: 13 }
-  ];
+function randomizeWideCityLayout() {
+  state.buildings.forEach(b => {
+    const shiftX = (Math.random() - 0.5) * 0.12;
+    b.x1 += shiftX;
+    b.x2 += shiftX;
+    b.h = Math.max(0.14, Math.min(0.42, b.h * (0.8 + Math.random() * 0.45)));
+    b.floors = Math.round(b.h * 80);
+  });
 }
 
 function initUEs(preset = "urban") {
   state.ues = [];
   state.selectedUeIdx = 0;
-  if (preset === "shadow") generateBuildings3D("shadow");
-  else if (state.buildings.length === 0) generateBuildings3D("default");
+  if (preset === "shadow") generateWideCityLayout("shadow");
+  else if (state.buildings.length === 0) generateWideCityLayout("default");
 
   for (let k = 0; k < state.K; k++) {
     const prof = UE_PROFILES[k % UE_PROFILES.length];
-    let baseAngle, dist, angularVel;
+    let baseAngle, dist, angularVel, radialVel;
 
     if (preset === "shadow") {
-      if (k === 0) { baseAngle = -0.55; dist = 0.74; angularVel = 0.0045; }
-      else if (k === 1) { baseAngle = 0.52; dist = 0.76; angularVel = -0.0045; }
-      else {
-        baseAngle = -Math.PI / 3 + (k + 0.5) * (2 * Math.PI / 3) / state.K;
-        dist = 0.62;
-        angularVel = (k % 2 === 0 ? 1 : -1) * 0.006;
-      }
-    } else if (preset === "cross" && state.K >= 2 && k < 2) {
-      baseAngle = k === 0 ? -0.35 : 0.35;
-      dist = k === 0 ? 0.56 : 0.85;
-      angularVel = k === 0 ? 0.011 : -0.011;
+      baseAngle = -Math.PI / 2.7 + (k + 0.5) * (2 * Math.PI / 2.7) / state.K;
+      dist = 0.72 + 1.05 * ((k % 3) / 2.2);
+      angularVel = (k % 2 === 0 ? 1 : -1) * 0.0045;
+      radialVel = 0;
+    } else if (preset === "dense") {
+      baseAngle = -Math.PI / 3.2 + (k + 0.5) * (2 * Math.PI / 3.2) / state.K;
+      dist = 0.55 + 1.25 * ((k * 0.37) % 1.0);
+      angularVel = (k % 2 === 0 ? 1 : -1) * (0.005 + 0.002 * (k % 3));
+      radialVel = (k % 2 === 0 ? 0.0012 : -0.0012);
     } else {
-      baseAngle = -Math.PI / 3 + (k + 0.5) * (2 * Math.PI / 3) / state.K;
-      dist = 0.58 + 0.28 * Math.sin(k * 1.7 + 0.4);
-      angularVel = (k % 2 === 0 ? 1 : -1) * 0.006;
+      baseAngle = -Math.PI / 2.6 + (k + 0.5) * (2 * Math.PI / 2.6) / state.K;
+      dist = 0.62 + 1.18 * ((k * 0.618) % 1.0); // Phân bố đều theo tỷ lệ vàng khắp đô thị
+      angularVel = (k % 2 === 0 ? 1 : -1) * (0.0045 + 0.0015 * (k % 3));
+      radialVel = 0.0009 * Math.cos(k);
     }
 
     const ch = generateUrban3DChannel(state.M, state.numPaths, baseAngle, dist, prof.z, state.obstaclesEnabled, state.buildings);
@@ -765,6 +800,7 @@ function initUEs(preset = "urban") {
       angle: baseAngle,
       dist,
       angularVel,
+      radialVel,
       trail: [],
       ch,
       beamEx: 0,
@@ -793,7 +829,7 @@ function updateUEBeamsAndSINR() {
   }
 
   const snrLin = Math.pow(10, state.snrDb / 10.0);
-  const pUser = snrLin / K;
+  const pUser = snrLin / Math.max(1, K * 0.65);
 
   for (let k = 0; k < K; k++) {
     const { hRe, hIm } = state.ues[k].ch;
@@ -810,7 +846,18 @@ function updateUEBeamsAndSINR() {
       if (j === k) sigPow = pUser * g;
       else intPow += pUser * g;
     }
-    const interCellNoise = state.obstaclesEnabled ? 0.14 : 0.0;
+
+    // Tính thêm nhiễu giao thoa từ 4 trạm vệ tinh nếu UE ở gần trạm phụ
+    let interCellNoise = 0.0;
+    if (state.obstaclesEnabled) {
+      const ux = Math.sin(state.ues[k].angle) * state.ues[k].dist;
+      const uy = Math.cos(state.ues[k].angle) * state.ues[k].dist;
+      for (const st of state.neighborStations) {
+        const dSt = Math.hypot(ux - st.x, uy - st.y);
+        if (dSt < 0.6) interCellNoise += 0.18 / (dSt + 0.25);
+      }
+    }
+
     const sinr = sigPow / (intPow + 1.0 + interCellNoise);
     state.ues[k].sinrDb = 10 * Math.log10(sinr + 1e-12);
   }
@@ -820,7 +867,7 @@ function evaluateMultiUserKPI(ues, cb, snrDb, mode = "dnn") {
   const K = ues.length;
   const M = cb.M;
   const snrLin = Math.pow(10, snrDb / 10.0);
-  const pUser = snrLin / K;
+  const pUser = snrLin / Math.max(1, K * 0.65);
   const selectedBeams = ues.map(u => {
     if (mode === "ex") return u.beamEx;
     if (mode === "dnn") return u.beamDnn;
@@ -857,8 +904,8 @@ async function runTrainingAndSimulation() {
   const btn = document.getElementById("btnRun");
   const status = document.getElementById("statusBox");
   btn.disabled = true;
-  if (state.buildings.length === 0) generateBuildings3D("default");
-  status.textContent = `Đang tạo DFT Codebook (M=${state.M}) và sinh 1.600 mẫu CSI 3D...`;
+  if (state.buildings.length === 0) generateWideCityLayout("default");
+  status.textContent = `Đang tạo DFT Codebook (M=${state.M}) và sinh 1.600 mẫu CSI đô thị rộng...`;
   await new Promise(r => setTimeout(r, 25));
 
   state.cb = createDFTCodebook(state.M);
@@ -866,9 +913,9 @@ async function runTrainingAndSimulation() {
   const trainX = [], trainY = [], testX = [], testY = [];
 
   for (let i = 0; i < numTrain + numTest; i++) {
-    const th = (Math.random() - 0.5) * (2 * Math.PI / 3);
-    const d = 0.3 + 0.65 * Math.random();
-    const zSample = Math.random() > 0.7 ? 0.25 : 0.015;
+    const th = (Math.random() - 0.5) * (2 * Math.PI / 2.6);
+    const d = 0.35 + 1.55 * Math.random();
+    const zSample = Math.random() > 0.68 ? 0.28 : 0.016;
     const ch = generateUrban3DChannel(state.M, state.numPaths, th, d, zSample, state.obstaclesEnabled, state.buildings);
     const { bestIdx } = exhaustiveSearch(ch.hRe, ch.hIm, state.cb);
     const feat = extractCSIFeatures(ch.hRe, ch.hIm, true);
@@ -903,7 +950,7 @@ async function runTrainingAndSimulation() {
     await new Promise(r => setTimeout(r, 12));
   }
 
-  const sCh = generateUrban3DChannel(state.M, state.numPaths, 0.2, 0.6, 0.015, state.obstaclesEnabled, state.buildings);
+  const sCh = generateUrban3DChannel(state.M, state.numPaths, 0.2, 1.1, 0.016, state.obstaclesEnabled, state.buildings);
   const sFeat = extractCSIFeatures(sCh.hRe, sCh.hIm, false);
   const t0 = performance.now();
   for (let i = 0; i < 600; i++) exhaustiveSearch(sCh.hRe, sCh.hIm, state.cb);
@@ -918,13 +965,13 @@ async function runTrainingAndSimulation() {
   const rExArr = [], rDnnArr = [], rRndArr = [];
   for (const s of snrs) {
     let sEx = 0, sDnn = 0, sRnd = 0;
-    const trials = 35;
+    const trials = 30;
     for (let t = 0; t < trials; t++) {
       const tempUEs = [];
       for (let k = 0; k < state.K; k++) {
-        const th = (Math.random() - 0.5) * (2 * Math.PI / 3);
-        const d = 0.3 + 0.65 * Math.random();
-        const ch = generateUrban3DChannel(state.M, state.numPaths, th, d, 0.015, state.obstaclesEnabled, state.buildings);
+        const th = (Math.random() - 0.5) * (2 * Math.PI / 2.6);
+        const d = 0.35 + 1.55 * Math.random();
+        const ch = generateUrban3DChannel(state.M, state.numPaths, th, d, 0.016, state.obstaclesEnabled, state.buildings);
         const bEx = exhaustiveSearch(ch.hRe, ch.hIm, state.cb).bestIdx;
         const bDnn = state.dnn.predictTopK(extractCSIFeatures(ch.hRe, ch.hIm, false), 1)[0];
         tempUEs.push({ ch, beamEx: bEx, beamDnn: bDnn });
@@ -948,12 +995,12 @@ async function runTrainingAndSimulation() {
   }
 
   refreshStaticChartsAndKPIs();
-  status.textContent = `Sẵn sàng! M=${state.M} anten, ${state.K} UE. Kéo chuột trên khung 3D để xoay góc nhìn 360°.`;
+  status.textContent = `Hoàn tất! M=${state.M} anten, ${state.K} UE, 14 tòa nhà, 5 trạm 5G. Kéo xoay 360° hoặc cuộn chuột để Zoom.`;
   btn.disabled = false;
 }
 
 // ============================================================================
-// 5. ĐỘNG CƠ KẾT XUẤT ĐỒ HỌA 3D THUẦN CANVAS (PROJECTION, Z-SORTING, VOLUMETRIC BEAMS)
+// 5. ĐỘNG CƠ KẾT XUẤT ĐỒ HỌA 3D ĐÔ THỊ RỘNG (5 TRẠM, 14 TÒA NHÀ, 16 UE)
 // ============================================================================
 function setupCanvas(id) {
   const cv = document.getElementById(id);
@@ -972,27 +1019,24 @@ function create3DProjector(w, h) {
   const cy = targetY - dist * Math.cos(pitch) * Math.cos(yaw);
   const cz = targetZ + dist * Math.sin(pitch);
 
-  // Vector hướng nhìn (Forward)
   let fx = targetX - cx, fy = targetY - cy, fz = targetZ - cz;
   const fl = Math.hypot(fx, fy, fz) + 1e-9;
   fx /= fl; fy /= fl; fz /= fl;
 
-  // Vector phải (Right = Forward x WorldUp(0,0,1))
   let rx = fy, ry = -fx, rz = 0;
   const rl = Math.hypot(rx, ry) + 1e-9;
   rx /= rl; ry /= rl;
 
-  // Vector lên của Camera (Up = Right x Forward)
   const ux = ry * fz - rz * fy;
   const uy = rz * fx - rx * fz;
   const uz = rx * fy - ry * fx;
 
-  const fovScale = Math.min(w, h) * 1.18;
+  const fovScale = Math.min(w, h) * 1.15;
 
   function project(x, y, z) {
     const dx = x - cx, dy = y - cy, dz = z - cz;
     const zc = dx * fx + dy * fy + dz * fz;
-    if (zc <= 0.08) return null;
+    if (zc <= 0.1) return null;
     const xc = dx * rx + dy * ry + dz * rz;
     const yc = dx * ux + dy * uy + dz * uz;
     const s = fovScale / zc;
@@ -1017,37 +1061,102 @@ function drawPolygon3D(ctx, pts, fillStyle, strokeStyle = null, lineWidth = 1) {
   if (strokeStyle) { ctx.strokeStyle = strokeStyle; ctx.lineWidth = lineWidth; ctx.stroke(); }
 }
 
+function drawTower3D(ctx, project, x, y, height, label, isMain = false) {
+  const baseP = project(x, y, 0);
+  const topP = project(x, y, height);
+  if (!baseP || !topP) return topP;
+
+  // Chân đế
+  const padR = isMain ? 0.055 : 0.035;
+  drawPolygon3D(ctx, [
+    project(x - padR, y - padR, 0), project(x + padR, y - padR, 0),
+    project(x + padR, y + padR, 0), project(x - padR, y + padR, 0)
+  ], "#334155", "#64748b");
+
+  // Thân cột tháp
+  ctx.strokeStyle = isMain ? "#cbd5e1" : "#a855f7";
+  ctx.lineWidth = isMain ? 3.2 : 2.2;
+  ctx.beginPath(); ctx.moveTo(baseP.x, baseP.y); ctx.lineTo(topP.x, topP.y); ctx.stroke();
+
+  if (isMain) {
+    // Tấm mảng anten Massive MIMO ULA 3D
+    const panelPts = [
+      project(x - 0.06, y, height - 0.03),
+      project(x + 0.06, y, height - 0.03),
+      project(x + 0.06, y, height + 0.03),
+      project(x - 0.06, y, height + 0.03)
+    ];
+    drawPolygon3D(ctx, panelPts, "#0284c7", "#38bdf8", 1.6);
+  } else {
+    // Vòng phủ sóng mặt đất của trạm vệ tinh Small Cell
+    ctx.strokeStyle = "rgba(168, 85, 247, 0.28)";
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    let started = false;
+    for (let a = 0; a <= Math.PI * 2 + 0.1; a += Math.PI / 12) {
+      const rp = project(x + 0.36 * Math.cos(a), y + 0.36 * Math.sin(a), 0);
+      if (!rp) continue;
+      if (!started) { ctx.moveTo(rp.x, rp.y); started = true; }
+      else ctx.lineTo(rp.x, rp.y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Đèn phát sóng trên đỉnh tháp vệ tinh
+    ctx.fillStyle = "#c084fc";
+    ctx.beginPath(); ctx.arc(topP.x, topP.y, 4.5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  ctx.fillStyle = isMain ? "#f8fafc" : "#d8b4fe";
+  ctx.font = isMain ? "bold 10.5px sans-serif" : "9.5px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(label, topP.x, topP.y - (isMain ? 16 : 9));
+  ctx.textAlign = "left";
+  return topP;
+}
+
 function draw3DScene() {
   const { ctx, w, h } = setupCanvas("cv3D");
   ctx.clearRect(0, 0, w, h);
 
-  // Nền bầu trời đêm đô thị chuyển sắc
   const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
-  skyGrad.addColorStop(0, "#040812");
-  skyGrad.addColorStop(1, "#0b1426");
+  skyGrad.addColorStop(0, "#030711");
+  skyGrad.addColorStop(1, "#0a1324");
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, w, h);
 
   const { project, camPos } = create3DProjector(w, h);
 
-  // 1. Vẽ mặt phẳng lưới đô thị 3D (Z = 0) & vòng phủ sóng 5G trên mặt đất
-  ctx.strokeStyle = "rgba(30, 41, 59, 0.75)";
+  // 1. Vẽ mặt phẳng đô thị mở rộng (X: -2.0 -> 2.0, Y: -0.1 -> 2.1) & Đại lộ
+  ctx.strokeStyle = "rgba(30, 41, 59, 0.7)";
   ctx.lineWidth = 1;
-  for (let gx = -1.0; gx <= 1.001; gx += 0.2) {
-    const p1 = project(gx, 0, 0), p2 = project(gx, 1.1, 0);
+  for (let gx = -2.0; gx <= 2.001; gx += 0.25) {
+    const p1 = project(gx, -0.1, 0), p2 = project(gx, 2.1, 0);
     if (p1 && p2) { ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke(); }
   }
-  for (let gy = 0.0; gy <= 1.101; gy += 0.2) {
-    const p1 = project(-1.0, gy, 0), p2 = project(1.0, gy, 0);
+  for (let gy = 0.0; gy <= 2.101; gy += 0.25) {
+    const p1 = project(-2.0, gy, 0), p2 = project(2.0, gy, 0);
     if (p1 && p2) { ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke(); }
   }
 
-  // Vòng bán nguyệt giới hạn vùng phủ 5G trên mặt đất
-  for (const r of [0.35, 0.7, 1.0]) {
+  // Tô màu các tuyến đại lộ chính xuyên đô thị
+  const avenues = [
+    [-0.28, -0.20, 0, 2.05], [0.20, 0.28, 0, 2.05],
+    [-0.82, -0.74, 0, 2.05], [0.74, 0.82, 0, 2.05]
+  ];
+  for (const [ax1, ax2, ay1, ay2] of avenues) {
+    drawPolygon3D(ctx, [
+      project(ax1, ay1, 0), project(ax2, ay1, 0),
+      project(ax2, ay2, 0), project(ax1, ay2, 0)
+    ], "rgba(15, 23, 42, 0.9)");
+  }
+
+  // Các vòng cự ly phủ sóng 5G (500m, 750m, 1000m)
+  for (const r of [0.7, 1.35, 2.0]) {
     ctx.strokeStyle = "rgba(56, 189, 248, 0.22)";
     ctx.beginPath();
     let started = false;
-    for (let deg = -80; deg <= 80; deg += 5) {
+    for (let deg = -80; deg <= 80; deg += 4) {
       const rad = deg * Math.PI / 180;
       const pt = project(r * Math.sin(rad), r * Math.cos(rad), 0);
       if (!pt) continue;
@@ -1057,7 +1166,7 @@ function draw3DScene() {
     ctx.stroke();
   }
 
-  // 2. Vẽ các tòa nhà 3D (Sắp xếp theo độ sâu từ xa -> gần để che khuất đúng vật lý)
+  // 2. Vẽ 14 tòa nhà 3D (Sắp xếp từ xa -> gần theo khoảng cách tới Camera)
   if (state.obstaclesEnabled) {
     const sortedBuildings = [...state.buildings].sort((a, b) => {
       const da = Math.hypot((a.x1 + a.x2) * 0.5 - camPos.x, (a.y1 + a.y2) * 0.5 - camPos.y);
@@ -1071,108 +1180,60 @@ function draw3DScene() {
       const p001 = project(b.x1, b.y1, b.h), p101 = project(b.x2, b.y1, b.h);
       const p111 = project(b.x2, b.y2, b.h), p011 = project(b.x1, b.y2, b.h);
 
-      // Các mặt đứng nhìn thấy (Backface Culling)
       if (camPos.y < b.y1) drawPolygon3D(ctx, [p000, p100, p101, p001], "#162236", "#334155");
       if (camPos.y > b.y2) drawPolygon3D(ctx, [p110, p010, p011, p111], "#111b2c", "#334155");
       if (camPos.x < b.x1) drawPolygon3D(ctx, [p010, p000, p001, p011], "#1e293b", "#475569");
       if (camPos.x > b.x2) drawPolygon3D(ctx, [p100, p110, p111, p101], "#1b263b", "#475569");
 
-      // Cửa sổ đèn LED trên mặt đứng phía trước nếu nhìn thấy
+      // Cửa sổ sáng đèn trên mặt đứng tòa nhà
       if (camPos.y < b.y1 && p000 && p100 && p001) {
-        ctx.fillStyle = "rgba(56, 189, 248, 0.32)";
-        for (let f = 0.2; f < 0.9; f += 0.22) {
+        ctx.fillStyle = "rgba(56, 189, 248, 0.3)";
+        for (let f = 0.22; f < 0.88; f += 0.24) {
           const zWin = b.h * f;
           for (let wx = 0.25; wx <= 0.76; wx += 0.25) {
-            const xWin = b.x1 + (b.x2 - b.x1) * wx;
-            const wp = project(xWin, b.y1, zWin);
-            if (wp) ctx.fillRect(wp.x - 1.5, wp.y - 1.5, 3, 3);
+            const wp = project(b.x1 + (b.x2 - b.x1) * wx, b.y1, zWin);
+            if (wp) ctx.fillRect(wp.x - 1.2, wp.y - 1.2, 2.4, 2.4);
           }
         }
       }
 
-      // Mặt mái tòa nhà (Roof)
       if (camPos.z > b.h) {
-        drawPolygon3D(ctx, [p001, p101, p111, p011], "#293548", "#64748b", 1.2);
+        drawPolygon3D(ctx, [p001, p101, p111, p011], "#293548", "#64748b", 1.1);
       }
 
-      // Nhãn tòa nhà trên nóc
-      const topCenter = project((b.x1 + b.x2) * 0.5, (b.y1 + b.y2) * 0.5, b.h + 0.02);
-      if (topCenter) {
+      const topCenter = project((b.x1 + b.x2) * 0.5, (b.y1 + b.y2) * 0.5, b.h + 0.015);
+      if (topCenter && topCenter.depth < 4.2) {
         ctx.fillStyle = "#cbd5e1";
-        ctx.font = "bold 9.5px sans-serif";
+        ctx.font = "9px sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(`${b.name} (${b.floors}T)`, topCenter.x, topCenter.y);
         ctx.textAlign = "left";
       }
     }
 
-    // Vẽ các trạm Small Cell 3D ở hai biên
+    // Vẽ 4 trạm gNodeB vệ tinh
     for (const st of state.neighborStations) {
-      const baseP = project(st.x, st.y, 0);
-      const topP = project(st.x, st.y, st.h);
-      if (baseP && topP) {
-        ctx.strokeStyle = "#a855f7";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(baseP.x, baseP.y); ctx.lineTo(topP.x, topP.y); ctx.stroke();
-
-        ctx.fillStyle = "#c084fc";
-        ctx.beginPath(); ctx.arc(topP.x, topP.y, 4.5, 0, Math.PI * 2); ctx.fill();
-        ctx.font = "9.5px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(st.name, topP.x, topP.y - 8);
-        ctx.textAlign = "left";
-      }
+      drawTower3D(ctx, project, st.x, st.y, st.h, st.name, false);
     }
   }
 
-  // 3. Vẽ Tháp trạm gốc chính 5G gNodeB-1 (3D Lattice Tower + Mảng Anten ULA)
-  const bsBase = project(0, 0, 0);
-  const bsTop = project(0, 0, BS_HEIGHT);
-  if (bsBase && bsTop) {
-    // Chân đế bê tông 3D
-    const padPts = [
-      project(-0.04, -0.04, 0), project(0.04, -0.04, 0),
-      project(0.04, 0.04, 0), project(-0.04, 0.04, 0)
-    ];
-    drawPolygon3D(ctx, padPts, "#334155", "#64748b");
+  // 3. Vẽ Tháp trạm gốc trung tâm 5G gNodeB-1 (Massive MIMO)
+  const bsTop = drawTower3D(ctx, project, 0, 0, BS_HEIGHT, `5G gNodeB-1 (${state.M} anten)`, true);
 
-    // Thân tháp phát sóng
-    ctx.strokeStyle = "#94a3b8";
-    ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(bsBase.x, bsBase.y); ctx.lineTo(bsTop.x, bsTop.y); ctx.stroke();
-
-    // Tấm mảng anten Massive MIMO ULA 3D trên đỉnh tháp
-    const panelPts = [
-      project(-0.045, 0, BS_HEIGHT - 0.025),
-      project(0.045, 0, BS_HEIGHT - 0.025),
-      project(0.045, 0, BS_HEIGHT + 0.025),
-      project(-0.045, 0, BS_HEIGHT + 0.025)
-    ];
-    drawPolygon3D(ctx, panelPts, "#0284c7", "#38bdf8", 1.5);
-
-    ctx.fillStyle = "#f8fafc";
-    ctx.font = "bold 10.5px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(`5G gNodeB (${state.M} anten)`, bsTop.x, bsTop.y - 16);
-    ctx.textAlign = "left";
-  }
-
-  // 4. Vẽ Chùm sóng nón 3D (Volumetric Beam Cones), Tia phản xạ 3D & Người dùng 3D
+  // 4. Vẽ Chùm sóng nón 3D tầm xa, Tia phản xạ 3D & Toàn bộ UE trong đô thị
   const beamPalette = ["#38bdf8", "#a855f7", "#22d3ee", "#ec4899", "#818cf8", "#34d399", "#fb7185", "#fbbf24"];
 
   state.ues.forEach((ue, idx) => {
     const color = beamPalette[idx % beamPalette.length];
     const isSelected = idx === state.selectedUeIdx;
 
-    // Tính góc phương vị của búp sóng DFT do DNN chọn
     const sinThetaBeam = ue.beamDnn <= state.M / 2
       ? (2 * ue.beamDnn) / state.M
       : (2 * (ue.beamDnn - state.M)) / state.M;
     const beamAngle = Math.asin(Math.max(-0.98, Math.min(0.98, sinThetaBeam)));
-    const coneLen = 0.96;
-    const coneRadius = Math.max(0.045, 1.9 / state.M);
+    const coneLen = MAX_RANGE;
+    const coneRadius = Math.max(0.065, 3.2 / state.M);
 
-    // Đích đến của trục chùm sóng 3D (hướng tới tia mạnh nhất: LoS hoặc điểm phản xạ NLoS)
     const targetZ = ue.ch.isBlocked && ue.ch.activeReflections.length > 0
       ? ue.ch.activeReflections[0].refZ
       : ue.z;
@@ -1180,9 +1241,8 @@ function draw3DScene() {
     const endY = Math.cos(beamAngle) * coneLen;
     const endZ = Math.max(0.01, targetZ);
 
-    // Dựng nón 3D bằng 8 đỉnh tròn ở đáy nón nối về đỉnh anten BS_HEIGHT
     const ringPts = [];
-    const numSegs = 10;
+    const numSegs = 8;
     for (let s = 0; s < numSegs; s++) {
       const phi = (s / numSegs) * Math.PI * 2;
       const rx = endX + coneRadius * Math.cos(phi) * Math.cos(beamAngle);
@@ -1192,8 +1252,7 @@ function draw3DScene() {
     }
 
     if (bsTop && ringPts.every(p => p)) {
-      // Vẽ các mặt bên của nón sóng 3D
-      ctx.fillStyle = color + (isSelected ? "33" : "1c");
+      ctx.fillStyle = color + (isSelected ? "30" : "14");
       for (let s = 0; s < numSegs; s++) {
         const p1 = ringPts[s];
         const p2 = ringPts[(s + 1) % numSegs];
@@ -1205,15 +1264,15 @@ function draw3DScene() {
         ctx.fill();
       }
 
-      // Vòng sóng 3D chạy dọc theo thân nón từ trạm phát tới UE
+      // Gợn sóng mang 3D chạy dọc búp sóng
       for (let wIdx = 0; wIdx < 3; wIdx++) {
         const frac = (state.wavePhase + wIdx * 0.33) % 1.0;
         const wx = endX * frac;
         const wy = endY * frac;
         const wz = BS_HEIGHT + (endZ - BS_HEIGHT) * frac;
         const wRad = coneRadius * frac;
-        ctx.strokeStyle = color + (isSelected ? "99" : "44");
-        ctx.lineWidth = isSelected ? 1.5 : 0.9;
+        ctx.strokeStyle = color + (isSelected ? "99" : "3a");
+        ctx.lineWidth = isSelected ? 1.4 : 0.8;
         ctx.beginPath();
         for (let s = 0; s <= numSegs; s++) {
           const phi = (s / numSegs) * Math.PI * 2;
@@ -1230,7 +1289,6 @@ function draw3DScene() {
       }
     }
 
-    // Tọa độ 3D của UE và hình chiếu bóng xuống mặt đất (Z = 0)
     const ux = Math.sin(ue.angle) * ue.dist;
     const uy = Math.cos(ue.angle) * ue.dist;
     const ueProj = project(ux, uy, ue.z);
@@ -1238,8 +1296,8 @@ function draw3DScene() {
 
     // Tia phản xạ 3D nếu bị tòa nhà che khuất LoS
     if (ue.ch.isBlocked && bsTop && ueProj) {
-      ctx.strokeStyle = "rgba(244, 63, 94, 0.55)";
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = "rgba(244, 63, 94, 0.48)";
+      ctx.lineWidth = 1.1;
       ctx.setLineDash([3, 3]);
       ctx.beginPath(); ctx.moveTo(bsTop.x, bsTop.y); ctx.lineTo(ueProj.x, ueProj.y); ctx.stroke();
       ctx.setLineDash([]);
@@ -1248,8 +1306,8 @@ function draw3DScene() {
         const ref = ue.ch.activeReflections[0];
         const refProj = project(ref.refX, ref.refY, ref.refZ);
         if (refProj) {
-          ctx.strokeStyle = isSelected ? "#fbbf24" : "rgba(245, 158, 11, 0.6)";
-          ctx.lineWidth = isSelected ? 2.2 : 1.3;
+          ctx.strokeStyle = isSelected ? "#fbbf24" : "rgba(245, 158, 11, 0.55)";
+          ctx.lineWidth = isSelected ? 2.1 : 1.2;
           ctx.beginPath();
           ctx.moveTo(bsTop.x, bsTop.y);
           ctx.lineTo(refProj.x, refProj.y);
@@ -1257,15 +1315,15 @@ function draw3DScene() {
           ctx.stroke();
 
           ctx.fillStyle = "#fbbf24";
-          ctx.beginPath(); ctx.arc(refProj.x, refProj.y, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(refProj.x, refProj.y, 3.5, 0, Math.PI * 2); ctx.fill();
         }
       }
     }
 
-    // Vệt quỹ đạo 3D
+    // Vệt quỹ đạo di chuyển 3D
     if (ue.trail.length > 1) {
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.3)";
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
       let st = false;
       for (const pt of ue.trail) {
@@ -1277,18 +1335,17 @@ function draw3DScene() {
       ctx.stroke();
     }
 
-    // Đường gióng độ cao từ thiết bị xuống mặt đất (rất trực quan cho UAV bay cao)
     if (ueProj && groundProj) {
       ue.screenPos = { x: ueProj.x, y: ueProj.y };
 
-      if (ue.z > 0.04) {
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+      if (ue.z > 0.05) {
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.5)";
         ctx.setLineDash([2, 2]);
         ctx.beginPath(); ctx.moveTo(ueProj.x, ueProj.y); ctx.lineTo(groundProj.x, groundProj.y); ctx.stroke();
         ctx.setLineDash([]);
 
         ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
-        ctx.beginPath(); ctx.arc(groundProj.x, groundProj.y, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(groundProj.x, groundProj.y, 4.5, 0, Math.PI * 2); ctx.fill();
       }
 
       const statusColor = ue.sinrDb >= 10 ? "#10b981" : (ue.sinrDb >= 2 ? "#f59e0b" : "#f43f5e");
@@ -1296,17 +1353,17 @@ function draw3DScene() {
         ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = 1.5;
         ctx.setLineDash([3, 2]);
-        ctx.beginPath(); ctx.arc(ueProj.x, ueProj.y, 16, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(ueProj.x, ueProj.y, 15, 0, Math.PI * 2); ctx.stroke();
         ctx.setLineDash([]);
       }
 
       ctx.fillStyle = "#0f172a";
-      ctx.beginPath(); ctx.arc(ueProj.x, ueProj.y, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(ueProj.x, ueProj.y, 9.5, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = statusColor;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.9;
       ctx.stroke();
 
-      ctx.font = "12px sans-serif";
+      ctx.font = "11px sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(ue.profile.icon, ueProj.x, ueProj.y + 1);
@@ -1314,12 +1371,12 @@ function draw3DScene() {
       ctx.textAlign = "left";
       ctx.textBaseline = "alphabetic";
       ctx.fillStyle = "#f8fafc";
-      ctx.font = isSelected ? "bold 10.5px sans-serif" : "10px sans-serif";
+      ctx.font = isSelected ? "bold 10px sans-serif" : "9.5px sans-serif";
       const modeTag = ue.ch.isBlocked ? "NLoS" : "LoS";
-      ctx.fillText(`UE${ue.id} [B#${ue.beamDnn}•${modeTag}]`, ueProj.x + 12, ueProj.y - 2);
+      ctx.fillText(`UE${ue.id} [B#${ue.beamDnn}•${modeTag}]`, ueProj.x + 11, ueProj.y - 2);
       ctx.fillStyle = statusColor;
-      ctx.font = "9.5px sans-serif";
-      ctx.fillText(`${ue.sinrDb.toFixed(1)} dB (${ue.profile.altText})`, ueProj.x + 12, ueProj.y + 9);
+      ctx.font = "9px sans-serif";
+      ctx.fillText(`${ue.sinrDb.toFixed(1)} dB`, ueProj.x + 11, ueProj.y + 8);
     }
   });
 }
@@ -1489,9 +1546,9 @@ function updateLiveKPIsAndTable() {
       : `<span class="tag-los">LoS</span>`;
     const color = u.sinrDb >= 10 ? "#10b981" : (u.sinrDb >= 2 ? "#f59e0b" : "#f43f5e");
     return `<tr class="ue-row ${idx === state.selectedUeIdx ? "selected" : ""}" onclick="selectUE(${idx})">
-      <td>${u.profile.icon} UE${u.id} (${u.profile.altText})</td>
+      <td>${u.profile.icon} UE${u.id}</td>
       <td>${tag}</td>
-      <td>#${u.beamDnn} / #${u.beamEx}</td>
+      <td>#${u.beamDnn}</td>
       <td style="color:${color}; font-weight:600">${u.sinrDb.toFixed(1)} dB</td>
     </tr>`;
   }).join("");
@@ -1502,6 +1559,7 @@ function selectUE(idx) {
   drawBeamPattern();
   updateLiveKPIsAndTable();
 }
+window.selectUE = selectUE;
 
 function refreshStaticChartsAndKPIs() {
   updateLiveKPIsAndTable();
@@ -1511,7 +1569,7 @@ function refreshStaticChartsAndKPIs() {
 }
 
 // ============================================================================
-// 6. ĐIỀU KHIỂN CAMERA 3D (XOAY 360°, ZOOM, CHỌN UE) & VÒNG LẶP 60 FPS
+// 6. ĐIỀU KHIỂN CAMERA 3D (XOAY 360°, ZOOM RỘNG, TỰ QUAY) & VÒNG LẶP 60 FPS
 // ============================================================================
 const cv3D = document.getElementById("cv3D");
 let isRotating = false;
@@ -1531,13 +1589,12 @@ window.addEventListener("pointermove", e => {
   lastPtr = { x: e.clientX, y: e.clientY };
 
   state.cam.yaw += dx * 0.008;
-  state.cam.pitch = Math.max(0.10, Math.min(1.48, state.cam.pitch + dy * 0.007));
+  state.cam.pitch = Math.max(0.08, Math.min(1.48, state.cam.pitch + dy * 0.007));
 });
 
 window.addEventListener("pointerup", e => {
   if (!isRotating) return;
   isRotating = false;
-  // Nếu chỉ click nhẹ (không kéo xoay), kiểm tra xem có bấm trúng UE nào không
   if (Math.hypot(e.clientX - downPtr.x, e.clientY - downPtr.y) < 6) {
     const rect = cv3D.getBoundingClientRect();
     const px = e.clientX - rect.left;
@@ -1553,23 +1610,23 @@ window.addEventListener("pointerup", e => {
 
 cv3D.addEventListener("wheel", e => {
   e.preventDefault();
-  state.cam.dist = Math.max(0.85, Math.min(2.8, state.cam.dist + e.deltaY * 0.0012));
+  state.cam.dist = Math.max(1.0, Math.min(4.6, state.cam.dist + e.deltaY * 0.0018));
 }, { passive: false });
 
 document.getElementById("camIso").addEventListener("click", () => {
-  state.cam = { yaw: -0.42, pitch: 0.48, dist: 1.68, targetX: 0, targetY: 0.52, targetZ: 0.08 };
+  state.cam = { yaw: -0.38, pitch: 0.50, dist: 2.95, targetX: 0, targetY: 1.02, targetZ: 0.10 };
 });
 document.getElementById("camTower").addEventListener("click", () => {
-  state.cam = { yaw: 0.0, pitch: 0.22, dist: 1.15, targetX: 0, targetY: 0.58, targetZ: 0.12 };
+  state.cam = { yaw: 0.0, pitch: 0.22, dist: 1.85, targetX: 0, targetY: 1.15, targetZ: 0.14 };
 });
 document.getElementById("camTop").addEventListener("click", () => {
-  state.cam = { yaw: 0.0, pitch: 1.45, dist: 1.75, targetX: 0, targetY: 0.52, targetZ: 0.05 };
+  state.cam = { yaw: 0.0, pitch: 1.46, dist: 3.15, targetX: 0, targetY: 1.02, targetZ: 0.05 };
 });
 document.getElementById("camZoomIn").addEventListener("click", () => {
-  state.cam.dist = Math.max(0.85, state.cam.dist - 0.18);
+  state.cam.dist = Math.max(1.0, state.cam.dist - 0.3);
 });
 document.getElementById("camZoomOut").addEventListener("click", () => {
-  state.cam.dist = Math.min(2.8, state.cam.dist + 0.18);
+  state.cam.dist = Math.min(4.6, state.cam.dist + 0.3);
 });
 
 document.getElementById("selM").addEventListener("change", e => {
@@ -1600,24 +1657,24 @@ document.getElementById("rngPaths").addEventListener("input", e => {
 });
 
 document.getElementById("preUrban").addEventListener("click", () => {
-  generateBuildings3D("default");
+  generateWideCityLayout("default");
   initUEs("urban");
   refreshStaticChartsAndKPIs();
 });
 
 document.getElementById("preShadow").addEventListener("click", () => {
   state.obstaclesEnabled = true;
-  document.getElementById("btnObstacles").textContent = "🏢 Tòa nhà 3D & Trạm phụ (Bật)";
+  document.getElementById("btnObstacles").textContent = "🏢 14 Tòa nhà & 5 Trạm 5G (Bật)";
   document.getElementById("btnObstacles").classList.add("active");
   initUEs("shadow");
   refreshStaticChartsAndKPIs();
 });
 
-document.getElementById("preCross").addEventListener("click", () => {
-  state.moving = true;
-  document.getElementById("btnMove").textContent = "⏸ UE & UAV di chuyển 3D (Bật)";
-  document.getElementById("btnMove").classList.add("active");
-  initUEs("cross");
+document.getElementById("preDense").addEventListener("click", () => {
+  state.K = 14;
+  document.getElementById("rngK").value = 14;
+  document.getElementById("lblK").textContent = 14;
+  initUEs("dense");
   refreshStaticChartsAndKPIs();
 });
 
@@ -1625,8 +1682,8 @@ const btnObstacles = document.getElementById("btnObstacles");
 btnObstacles.addEventListener("click", () => {
   state.obstaclesEnabled = !state.obstaclesEnabled;
   btnObstacles.textContent = state.obstaclesEnabled
-    ? "🏢 Tòa nhà 3D & Trạm phụ (Bật)"
-    : "🏢 Tòa nhà 3D & Trạm phụ (Tắt)";
+    ? "🏢 14 Tòa nhà & 5 Trạm 5G (Bật)"
+    : "🏢 14 Tòa nhà & 5 Trạm 5G (Tắt)";
   btnObstacles.classList.toggle("active", state.obstaclesEnabled);
   for (const ue of state.ues) {
     ue.ch = generateUrban3DChannel(state.M, state.numPaths, ue.angle, ue.dist, ue.z, state.obstaclesEnabled, state.buildings);
@@ -1638,7 +1695,7 @@ btnObstacles.addEventListener("click", () => {
 document.getElementById("btnRun").addEventListener("click", runTrainingAndSimulation);
 
 document.getElementById("btnNewMap").addEventListener("click", () => {
-  randomizeBuildings3D();
+  randomizeWideCityLayout();
   initUEs("urban");
   refreshStaticChartsAndKPIs();
 });
@@ -1647,32 +1704,48 @@ const btnMove = document.getElementById("btnMove");
 btnMove.addEventListener("click", () => {
   state.moving = !state.moving;
   btnMove.textContent = state.moving
-    ? "⏸ UE & UAV di chuyển 3D (Bật)"
-    : "▶ UE & UAV di chuyển 3D (Tắt)";
+    ? "⏸ UE & UAV di chuyển (Bật)"
+    : "▶ UE & UAV di chuyển (Tắt)";
   btnMove.classList.toggle("active", state.moving);
+});
+
+const btnOrbit = document.getElementById("btnOrbit");
+btnOrbit.addEventListener("click", () => {
+  state.autoOrbit = !state.autoOrbit;
+  btnOrbit.textContent = state.autoOrbit
+    ? "🔄 Tự động xoay Camera 360° (Đang bật)"
+    : "🔄 Tự động xoay Camera 360° (Tắt)";
+  btnOrbit.classList.toggle("active", state.autoOrbit);
 });
 
 let frameCounter = 0;
 function animateLoop() {
   state.wavePhase = (state.wavePhase + 0.012) % 1.0;
 
+  if (state.autoOrbit && !isRotating) {
+    state.cam.yaw += 0.003;
+  }
+
   if (state.moving && state.cb) {
     let changed = false;
     for (const ue of state.ues) {
       ue.angle += ue.angularVel;
-      if (ue.angle > Math.PI / 2.4) { ue.angle = Math.PI / 2.4; ue.angularVel *= -1; }
-      if (ue.angle < -Math.PI / 2.4) { ue.angle = -Math.PI / 2.4; ue.angularVel *= -1; }
+      ue.dist += ue.radialVel;
+      if (ue.angle > Math.PI / 2.45) { ue.angle = Math.PI / 2.45; ue.angularVel *= -1; }
+      if (ue.angle < -Math.PI / 2.45) { ue.angle = -Math.PI / 2.45; ue.angularVel *= -1; }
+      if (ue.dist > 1.88) { ue.dist = 1.88; ue.radialVel *= -1; }
+      if (ue.dist < 0.42) { ue.dist = 0.42; ue.radialVel *= -1; }
 
-      if (frameCounter % 3 === 0) {
+      if (frameCounter % 4 === 0) {
         ue.trail.push({ angle: ue.angle, dist: ue.dist });
-        if (ue.trail.length > 24) ue.trail.shift();
+        if (ue.trail.length > 22) ue.trail.shift();
         ue.ch = generateUrban3DChannel(state.M, state.numPaths, ue.angle, ue.dist, ue.z, state.obstaclesEnabled, state.buildings);
         changed = true;
       }
     }
     if (changed) {
       updateUEBeamsAndSINR();
-      if (frameCounter % 6 === 0) {
+      if (frameCounter % 8 === 0) {
         drawBeamPattern();
         updateLiveKPIsAndTable();
       }
@@ -1692,7 +1765,7 @@ window.addEventListener("resize", () => {
 });
 
 window.addEventListener("load", () => {
-  generateBuildings3D("default");
+  generateWideCityLayout("default");
   runTrainingAndSimulation();
   requestAnimationFrame(animateLoop);
 });
