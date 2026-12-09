@@ -268,18 +268,18 @@
 <header>
   <div>
     <h1>Đề tài 6 (3D Đa Trạm): AI Tối ưu Beamforming Massive MIMO 5G</h1>
-    <p>UE di chuyển ngẫu nhiên tự do toàn đô thị • 5 Trạm 5G • 14 Tòa nhà 3D • DFT Codebook & DNN Beam Selection</p>
+    <p>Mạng 5G đa trạm (1 Macro gNodeB + 4 Small Cells) • 14 Tòa nhà 3D • UE di chuyển tự do ngẫu nhiên • DFT Codebook & DNN</p>
   </div>
   <div class="badge-group">
-    <span class="badge">Random Waypoint 3D Mobility</span>
-    <span class="badge">Handover & ICI Thực Tế</span>
+    <span class="badge">5 Trạm Phát Sóng Chủ Động</span>
+    <span class="badge">UE Di Chuyển Ngẫu Nhiên 3D</span>
   </div>
 </header>
 
 <div class="layout">
   <!-- BẢNG ĐIỀU KHIỂN -->
   <aside class="card">
-    <h2>Cấu hình mạng & Di chuyển 3D</h2>
+    <h2>Cấu hình mạng & Đa trạm 3D</h2>
 
     <div class="control-group">
       <label>Số anten trạm chính gNodeB-1 (M): <span id="lblM">64</span></label>
@@ -306,23 +306,22 @@
     </div>
 
     <div class="control-group">
-      <label>Kịch bản thử nghiệm:</label>
+      <label>Kịch bản khởi tạo:</label>
       <div class="preset-grid">
-        <button class="btn-preset" id="preUrban">Tự do toàn khu</button>
+        <button class="btn-preset" id="preUrban">Ngẫu nhiên rộng</button>
         <button class="btn-preset" id="preEdge">Vùng biên trạm</button>
         <button class="btn-preset" id="preDense">Mật độ cao</button>
       </div>
     </div>
 
     <button class="btn btn-primary" id="btnRun">▶ Huấn luyện DNN & Quét SNR</button>
-    <button class="btn btn-secondary" id="btnScatter">🎲 Đổi vị trí & Hướng ngẫu nhiên ngay</button>
     <button class="btn btn-secondary btn-purple active" id="btnHandover">📡 Phối hợp & Handover đa trạm (Bật)</button>
     <button class="btn btn-secondary active" id="btnObstacles">🏢 14 Tòa nhà & 4 Trạm vệ tinh (Bật)</button>
-    <button class="btn btn-secondary active" id="btnMove">⏸ UE di chuyển ngẫu nhiên (Bật)</button>
+    <button class="btn btn-secondary active" id="btnMove">⏸ UE & UAV di chuyển ngẫu nhiên (Bật)</button>
     <button class="btn btn-secondary" id="btnOrbit">🔄 Tự động xoay Camera 360° (Tắt)</button>
 
     <div class="status-bar" id="statusBox">
-      Đang khởi tạo mô hình di chuyển ngẫu nhiên 3D và mạng DNN...
+      Đang khởi tạo mạng 5 trạm 5G và huấn luyện mô hình DNN...
     </div>
 
     <div class="table-wrap">
@@ -369,7 +368,7 @@
       <!-- BIỂU ĐỒ 1: KHÔNG GIAN ĐÔ THỊ 3D ĐA TRẠM -->
       <div class="card">
         <h2>
-          <span>1. Không gian 3D Đô thị rộng, 5 Trạm Anten & Quỹ đạo UE tự do</span>
+          <span>1. Không gian 3D Đô thị rộng, 5 Trạm Anten & Búp sóng</span>
         </h2>
         <canvas id="cv3D"></canvas>
         <div class="cam-bar">
@@ -380,7 +379,7 @@
             <button class="cam-btn" id="camZoomIn">➕ Zoom +</button>
             <button class="cam-btn" id="camZoomOut">➖ Zoom -</button>
           </div>
-          <span style="font-size:0.71rem; color:#94a3b8;">Các UE tự chọn điểm đến ngẫu nhiên khắp đô thị</span>
+          <span style="font-size:0.71rem; color:#94a3b8;">Tắt nút "Handover" để thấy nhiễu biên từ gNodeB-2..5</span>
         </div>
         <div class="legend">
           <span><i class="dot" style="background:#38bdf8"></i>Búp sóng gNodeB-1 (Macro)</span>
@@ -493,7 +492,7 @@ function rayBlockedBetween3D(x1, y1, z1, x2, y2, z2, b) {
 }
 
 const BS_HEIGHT = 0.28;
-const MAX_RANGE = 2.15;
+const MAX_RANGE = 2.05;
 
 function generateUrban3DChannel(M, numPaths, thetaLos, distNorm, zUe, obstaclesEnabled, buildings) {
   const hRe = new Float64Array(M);
@@ -685,15 +684,15 @@ class BeamDNN {
 }
 
 // ============================================================================
-// 3. QUY HOẠCH ĐÔ THỊ & DI CHUYỂN NGẪU NHIÊN TỰ DO KHẮP KHÔNG GIAN (RANDOM WAYPOINT)
+// 3. QUY HOẠCH ĐÔ THỊ RỘNG & DI CHUYỂN NGẪU NHIÊN ĐA ĐIỂM (RANDOM WAYPOINT)
 // ============================================================================
 const UE_PROFILES = [
-  { icon: "🚗", label: "V2X Car", z: 0.016, altText: "2m", speed: 0.0065 },
-  { icon: "🚁", label: "5G UAV", z: 0.30, altText: "75m", speed: 0.0085 },
-  { icon: "📱", label: "5G Phone", z: 0.012, altText: "1.5m", speed: 0.0042 },
-  { icon: "🚌", label: "5G Bus", z: 0.025, altText: "3.5m", speed: 0.0055 },
-  { icon: "🛵", label: "Smart Bike", z: 0.014, altText: "1.5m", speed: 0.0060 },
-  { icon: "🛸", label: "Cargo Drone", z: 0.24, altText: "60m", speed: 0.0080 }
+  { icon: "🚗", label: "V2X Car", z: 0.016, altText: "2m", isAir: false },
+  { icon: "🚁", label: "5G UAV", z: 0.30, altText: "75m", isAir: true },
+  { icon: "📱", label: "5G Phone", z: 0.012, altText: "1.5m", isAir: false },
+  { icon: "🚌", label: "5G Bus", z: 0.025, altText: "3.5m", isAir: false },
+  { icon: "🛵", label: "Smart Bike", z: 0.014, altText: "1.5m", isAir: false },
+  { icon: "🛸", label: "Cargo Drone", z: 0.24, altText: "60m", isAir: true }
 ];
 
 let state = {
@@ -757,41 +756,46 @@ function generateWideCityLayout(mode = "default") {
   ];
 }
 
-// Kiểm tra tọa độ (x, y) ở độ cao z có nằm bên trong tòa nhà nào không
-function isInsideBuilding3D(x, y, z, margin = 0.045) {
+// Kiểm tra điểm (x, y, z) có đâm vào bên trong khối tòa nhà nào không
+function isInsideBuilding(x, y, z) {
   if (!state.obstaclesEnabled) return false;
+  const pad = 0.035;
   for (const b of state.buildings) {
-    if (z < b.h && x > b.x1 - margin && x < b.x2 + margin && y > b.y1 - margin && y < b.y2 + margin) {
+    if (z < b.h && x > b.x1 - pad && x < b.x2 + pad && y > b.y1 - pad && y < b.y2 + pad) {
       return true;
     }
   }
   return false;
 }
 
-// Sinh tọa độ ngẫu nhiên hợp lệ bất kỳ chỗ nào trong vùng phủ đô thị
-function pickRandomCityPoint(z, edgeBias = false) {
-  for (let attempt = 0; attempt < 30; attempt++) {
-    let x, y;
-    if (edgeBias) {
-      // Ưu tiên vùng biên gần các trạm vệ tinh
-      const side = Math.random() > 0.5 ? 1 : -1;
-      x = side * (0.95 + Math.random() * 0.85);
-      y = 0.35 + Math.random() * 1.55;
-    } else {
-      // Bất kỳ tọa độ nào trong vùng phủ phía trước mảng ULA
-      const r = 0.28 + Math.random() * 1.68;
-      const th = (Math.random() - 0.5) * (2 * Math.PI / 2.25);
-      x = Math.sin(th) * r;
-      y = Math.cos(th) * r;
-    }
-    x = Math.max(-1.82, Math.min(1.82, x));
-    y = Math.max(0.22, Math.min(1.94, y));
-
-    if (!isInsideBuilding3D(x, y, z, 0.05)) {
+// Sinh tọa độ ngẫu nhiên hợp lệ trong không gian đô thị rộng
+function sampleFreePosition(z, edgeBias = false) {
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const ang = (Math.random() - 0.5) * (2 * Math.PI / 2.35); // [-76°, +76°]
+    const dist = edgeBias
+      ? (1.35 + Math.random() * 0.58)
+      : (0.28 + Math.random() * 1.65);
+    const x = Math.sin(ang) * dist;
+    const y = Math.cos(ang) * dist;
+    if (!isInsideBuilding(x, y, z)) {
       return { x, y };
     }
   }
-  return { x: (Math.random() - 0.5) * 0.3, y: 0.28 };
+  return { x: (Math.random() - 0.5) * 0.4, y: 0.32 };
+}
+
+// Chọn điểm đến ngẫu nhiên tiếp theo cho UE
+function assignRandomWaypoint(ue) {
+  const targetZ = ue.profile.isAir
+    ? (0.18 + Math.random() * 0.22) // UAV bay thay đổi độ cao ngẫu nhiên
+    : ue.profile.z;
+  const pt = sampleFreePosition(targetZ, false);
+  ue.targetX = pt.x;
+  ue.targetY = pt.y;
+  ue.targetZ = targetZ;
+  ue.speed = ue.profile.isAir
+    ? (0.0045 + Math.random() * 0.0045)
+    : (0.0032 + Math.random() * 0.0040);
 }
 
 function initUEs(preset = "urban") {
@@ -800,28 +804,23 @@ function initUEs(preset = "urban") {
   if (preset === "edge") generateWideCityLayout("edge");
   else if (state.buildings.length === 0) generateWideCityLayout("default");
 
-  const edgeBias = preset === "edge";
-
   for (let k = 0; k < state.K; k++) {
     const prof = UE_PROFILES[k % UE_PROFILES.length];
-    const startPt = pickRandomCityPoint(prof.z, edgeBias);
-    const destPt = pickRandomCityPoint(prof.z, false);
+    const startPos = sampleFreePosition(prof.z, preset === "edge");
+    const angle = Math.atan2(startPos.x, Math.max(0.05, startPos.y));
+    const dist = Math.hypot(startPos.x, startPos.y);
 
-    const angle = Math.atan2(startPt.x, Math.max(0.05, startPt.y));
-    const dist = Math.hypot(startPt.x, startPt.y);
     const ch = generateUrban3DChannel(state.M, state.numPaths, angle, dist, prof.z, state.obstaclesEnabled, state.buildings);
-
-    state.ues.push({
+    const ue = {
       id: k + 1,
       profile: prof,
-      baseZ: prof.z,
+      x: startPos.x,
+      y: startPos.y,
       z: prof.z,
-      x: startPt.x,
-      y: startPt.y,
-      targetX: destPt.x,
-      targetY: destPt.y,
-      heading: Math.atan2(destPt.y - startPt.y, destPt.x - startPt.x),
-      speed: prof.speed * (0.75 + Math.random() * 0.55),
+      targetX: startPos.x,
+      targetY: startPos.y,
+      targetZ: prof.z,
+      speed: 0.004,
       angle,
       dist,
       trail: [],
@@ -832,7 +831,9 @@ function initUEs(preset = "urban") {
       interferingBsId: null,
       sinrDb: 0,
       screenPos: { x: 0, y: 0 }
-    });
+    };
+    assignRandomWaypoint(ue);
+    state.ues.push(ue);
   }
   updateUEBeamsAndSINR();
 }
@@ -981,8 +982,8 @@ async function runTrainingAndSimulation() {
   const trainX = [], trainY = [], testX = [], testY = [];
 
   for (let i = 0; i < numTrain + numTest; i++) {
-    const th = (Math.random() - 0.5) * (2 * Math.PI / 2.3);
-    const d = 0.30 + 1.65 * Math.random();
+    const th = (Math.random() - 0.5) * (2 * Math.PI / 2.35);
+    const d = 0.28 + 1.65 * Math.random();
     const zSample = Math.random() > 0.68 ? 0.28 : 0.016;
     const ch = generateUrban3DChannel(state.M, state.numPaths, th, d, zSample, state.obstaclesEnabled, state.buildings);
     const { bestIdx } = exhaustiveSearch(ch.hRe, ch.hIm, state.cb);
@@ -1040,7 +1041,7 @@ async function runTrainingAndSimulation() {
   }
 
   refreshStaticChartsAndKPIs();
-  status.textContent = `Hoàn tất! Các UE đang di chuyển ngẫu nhiên tự do khắp bản đồ 3D.`;
+  status.textContent = `Hoàn tất! Các UE đang tự do di chuyển ngẫu nhiên khắp đô thị 3D.`;
   btn.disabled = false;
 }
 
@@ -1054,8 +1055,8 @@ function recomputeSnrSweep() {
     for (let t = 0; t < trials; t++) {
       const tempUEs = [];
       for (let k = 0; k < state.K; k++) {
-        const th = (Math.random() - 0.5) * (2 * Math.PI / 2.3);
-        const d = 0.30 + 1.65 * Math.random();
+        const th = (Math.random() - 0.5) * (2 * Math.PI / 2.35);
+        const d = 0.28 + 1.65 * Math.random();
         const ch = generateUrban3DChannel(state.M, state.numPaths, th, d, 0.016, state.obstaclesEnabled, state.buildings);
         const bEx = exhaustiveSearch(ch.hRe, ch.hIm, state.cb).bestIdx;
         const bDnn = state.dnn.predictTopK(extractCSIFeatures(ch.hRe, ch.hIm, false), 1)[0];
@@ -1236,4 +1237,665 @@ function drawTower3D(ctx, project, x, y, height, label, isMain = false, activeCo
   ctx.font = isMain ? "bold 10.5px sans-serif" : "bold 9.5px sans-serif";
   ctx.textAlign = "center";
   const statusSuffix = isMain ? ` (${activeCount} UE)` : (activeCount > 0 ? ` [Phục vụ ${activeCount} UE]` : " [Quét biên]");
-  ctx.fill
+  ctx.fillText(label + statusSuffix, topP.x, topP.y - (isMain ? 16 : 10));
+  ctx.textAlign = "left";
+  return topP;
+}
+
+function draw3DScene() {
+  const { ctx, w, h } = setupCanvas("cv3D");
+  ctx.clearRect(0, 0, w, h);
+
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+  skyGrad.addColorStop(0, "#030711");
+  skyGrad.addColorStop(1, "#0a1324");
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  const { project, camPos } = create3DProjector(w, h);
+
+  ctx.strokeStyle = "rgba(30, 41, 59, 0.7)";
+  ctx.lineWidth = 1;
+  for (let gx = -2.0; gx <= 2.001; gx += 0.25) {
+    const p1 = project(gx, -0.1, 0), p2 = project(gx, 2.1, 0);
+    if (p1 && p2) { ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke(); }
+  }
+  for (let gy = 0.0; gy <= 2.101; gy += 0.25) {
+    const p1 = project(-2.0, gy, 0), p2 = project(2.0, gy, 0);
+    if (p1 && p2) { ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke(); }
+  }
+
+  for (const r of [0.7, 1.35, 2.0]) {
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.22)";
+    ctx.beginPath();
+    let started = false;
+    for (let deg = -80; deg <= 80; deg += 4) {
+      const rad = deg * Math.PI / 180;
+      const pt = project(r * Math.sin(rad), r * Math.cos(rad), 0);
+      if (!pt) continue;
+      if (!started) { ctx.moveTo(pt.x, pt.y); started = true; }
+      else ctx.lineTo(pt.x, pt.y);
+    }
+    ctx.stroke();
+  }
+
+  if (state.obstaclesEnabled) {
+    const sortedBuildings = [...state.buildings].sort((a, b) => {
+      const da = Math.hypot((a.x1 + a.x2) * 0.5 - camPos.x, (a.y1 + a.y2) * 0.5 - camPos.y);
+      const db = Math.hypot((b.x1 + b.x2) * 0.5 - camPos.x, (b.y1 + b.y2) * 0.5 - camPos.y);
+      return db - da;
+    });
+
+    for (const b of sortedBuildings) {
+      const p000 = project(b.x1, b.y1, 0), p100 = project(b.x2, b.y1, 0);
+      const p110 = project(b.x2, b.y2, 0), p010 = project(b.x1, b.y2, 0);
+      const p001 = project(b.x1, b.y1, b.h), p101 = project(b.x2, b.y1, b.h);
+      const p111 = project(b.x2, b.y2, b.h), p011 = project(b.x1, b.y2, b.h);
+
+      if (camPos.y < b.y1) drawPolygon3D(ctx, [p000, p100, p101, p001], "#162236", "#334155");
+      if (camPos.y > b.y2) drawPolygon3D(ctx, [p110, p010, p011, p111], "#111b2c", "#334155");
+      if (camPos.x < b.x1) drawPolygon3D(ctx, [p010, p000, p001, p011], "#1e293b", "#475569");
+      if (camPos.x > b.x2) drawPolygon3D(ctx, [p100, p110, p111, p101], "#1b263b", "#475569");
+
+      if (camPos.z > b.h) {
+        drawPolygon3D(ctx, [p001, p101, p111, p011], "#293548", "#64748b", 1.1);
+      }
+
+      const topCenter = project((b.x1 + b.x2) * 0.5, (b.y1 + b.y2) * 0.5, b.h + 0.015);
+      if (topCenter && topCenter.depth < 4.2) {
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "9px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`${b.name} (${b.floors}T)`, topCenter.x, topCenter.y);
+        ctx.textAlign = "left";
+      }
+    }
+
+    for (const st of state.neighborStations) {
+      const servedCount = state.ues.filter(u => u.servingBsId === st.id).length;
+      drawTower3D(ctx, project, st.x, st.y, st.h, st.name, false, servedCount);
+
+      if (servedCount === 0) {
+        const sweepYaw = st.baseYaw + 0.45 * Math.sin(state.wavePhase * Math.PI * 2 + st.id);
+        const ex = st.x + 0.62 * Math.sin(sweepYaw);
+        const ey = st.y + 0.62 * Math.cos(sweepYaw);
+        drawBeamCone3D(ctx, project, st.x, st.y, st.h, ex, ey, 0.02, 0.09, "#a855f7", "16", false);
+      }
+    }
+  }
+
+  const macroServedCount = state.ues.filter(u => u.servingBsId === 1).length;
+  const bsTop = drawTower3D(ctx, project, 0, 0, BS_HEIGHT, `5G gNodeB-1 (${state.M} anten)`, true, macroServedCount);
+
+  const beamPalette = ["#38bdf8", "#22d3ee", "#34d399", "#818cf8", "#ec4899", "#fb7185", "#fbbf24", "#60a5fa"];
+
+  state.ues.forEach((ue, idx) => {
+    const isSelected = idx === state.selectedUeIdx;
+    const ux = ue.x;
+    const uy = ue.y;
+    const ueProj = project(ux, uy, ue.z);
+    const groundProj = project(ux, uy, 0);
+
+    if (ue.servingBsId === 1) {
+      const color = beamPalette[idx % beamPalette.length];
+      const sinThetaBeam = ue.beamDnn <= state.M / 2
+        ? (2 * ue.beamDnn) / state.M
+        : (2 * (ue.beamDnn - state.M)) / state.M;
+      const beamAngle = Math.asin(Math.max(-0.98, Math.min(0.98, sinThetaBeam)));
+      const coneRadius = Math.max(0.065, 3.2 / state.M);
+      const targetZ = ue.ch.isBlocked && ue.ch.activeReflections.length > 0
+        ? ue.ch.activeReflections[0].refZ
+        : ue.z;
+
+      drawBeamCone3D(
+        ctx, project,
+        0, 0, BS_HEIGHT,
+        Math.sin(beamAngle) * MAX_RANGE, Math.cos(beamAngle) * MAX_RANGE, targetZ,
+        coneRadius, color, isSelected ? "30" : "14", true
+      );
+
+      if (ue.interferingBsId && ueProj) {
+        const intSt = state.neighborStations.find(s => s.id === ue.interferingBsId);
+        if (intSt) {
+          const intTop = project(intSt.x, intSt.y, intSt.h);
+          if (intTop) {
+            ctx.strokeStyle = "rgba(192, 132, 252, 0.75)";
+            ctx.lineWidth = 1.4;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath(); ctx.moveTo(intTop.x, intTop.y); ctx.lineTo(ueProj.x, ueProj.y); ctx.stroke();
+            ctx.setLineDash([]);
+          }
+        }
+      }
+    } else {
+      const subSt = state.neighborStations.find(s => s.id === ue.servingBsId);
+      if (subSt) {
+        drawBeamCone3D(
+          ctx, project,
+          subSt.x, subSt.y, subSt.h,
+          ux, uy, ue.z,
+          0.07, "#e879f9", isSelected ? "38" : "22", true
+        );
+      }
+    }
+
+    if (ue.servingBsId === 1 && ue.ch.isBlocked && bsTop && ueProj) {
+      ctx.strokeStyle = "rgba(244, 63, 94, 0.48)";
+      ctx.lineWidth = 1.1;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(bsTop.x, bsTop.y); ctx.lineTo(ueProj.x, ueProj.y); ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (ue.ch.activeReflections.length > 0) {
+        const ref = ue.ch.activeReflections[0];
+        const refProj = project(ref.refX, ref.refY, ref.refZ);
+        if (refProj) {
+          ctx.strokeStyle = isSelected ? "#fbbf24" : "rgba(245, 158, 11, 0.55)";
+          ctx.lineWidth = isSelected ? 2.1 : 1.2;
+          ctx.beginPath();
+          ctx.moveTo(bsTop.x, bsTop.y);
+          ctx.lineTo(refProj.x, refProj.y);
+          ctx.lineTo(ueProj.x, ueProj.y);
+          ctx.stroke();
+
+          ctx.fillStyle = "#fbbf24";
+          ctx.beginPath(); ctx.arc(refProj.x, refProj.y, 3.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+
+    // Vệt quỹ đạo di chuyển tự do trong không gian 3D
+    if (ue.trail.length > 1) {
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.34)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      let st = false;
+      for (const pt of ue.trail) {
+        const tp = project(pt.x, pt.y, pt.z);
+        if (!tp) continue;
+        if (!st) { ctx.moveTo(tp.x, tp.y); st = true; }
+        else ctx.lineTo(tp.x, tp.y);
+      }
+      ctx.stroke();
+    }
+
+    if (ueProj && groundProj) {
+      ue.screenPos = { x: ueProj.x, y: ueProj.y };
+
+      if (ue.z > 0.05) {
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.5)";
+        ctx.setLineDash([2, 2]);
+        ctx.beginPath(); ctx.moveTo(ueProj.x, ueProj.y); ctx.lineTo(groundProj.x, groundProj.y); ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
+        ctx.beginPath(); ctx.arc(groundProj.x, groundProj.y, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      const statusColor = ue.sinrDb >= 10 ? "#10b981" : (ue.sinrDb >= 2 ? "#f59e0b" : "#f43f5e");
+      if (isSelected) {
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([3, 2]);
+        ctx.beginPath(); ctx.arc(ueProj.x, ueProj.y, 15, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath(); ctx.arc(ueProj.x, ueProj.y, 9.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = ue.servingBsId > 1 ? "#e879f9" : statusColor;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.font = "11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(ue.profile.icon, ueProj.x, ueProj.y + 1);
+
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = ue.servingBsId > 1 ? "#f0abfc" : "#f8fafc";
+      ctx.font = isSelected ? "bold 10px sans-serif" : "9.5px sans-serif";
+      const bsLabel = ue.servingBsId === 1 ? `gNB1•B#${ue.beamDnn}` : `gNB${ue.servingBsId} (HO)`;
+      ctx.fillText(`UE${ue.id} [${bsLabel}]`, ueProj.x + 11, ueProj.y - 2);
+      ctx.fillStyle = statusColor;
+      ctx.font = "9px sans-serif";
+      ctx.fillText(`${ue.sinrDb.toFixed(1)} dB`, ueProj.x + 11, ueProj.y + 8);
+    }
+  });
+}
+
+function drawBeamPattern() {
+  const { ctx, w, h } = setupCanvas("cvPattern");
+  ctx.clearRect(0, 0, w, h);
+  if (!state.cb || state.ues.length === 0) return;
+
+  const targetUe = state.ues[state.selectedUeIdx] || state.ues[0];
+  const stateTxt = targetUe.servingBsId > 1
+    ? `Handover gNodeB-${targetUe.servingBsId}`
+    : (targetUe.ch.isBlocked ? "NLoS Phản xạ" : "LoS Trực tiếp");
+  document.getElementById("lblPatternTitle").textContent =
+    `2. Beam Pattern (UE ${targetUe.id} • ${stateTxt})`;
+
+  const pad = { l: 38, r: 14, t: 15, b: 26 };
+  const pw = w - pad.l - pad.r;
+  const ph = h - pad.t - pad.b;
+  ctx.strokeStyle = "#1e293b";
+  ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+  const steps = 180;
+  const wDnnRe = state.cb.re[targetUe.beamDnn], wDnnIm = state.cb.im[targetUe.beamDnn];
+  const wExRe = state.cb.re[targetUe.beamEx], wExIm = state.cb.im[targetUe.beamEx];
+
+  function plotCurve(wRe, wIm, color, dash = []) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.setLineDash(dash);
+    ctx.beginPath();
+    for (let i = 0; i <= steps; i++) {
+      const ang = -Math.PI / 2 + (i / steps) * Math.PI;
+      const sv = getSteeringVector(state.M, ang);
+      let dRe = 0, dIm = 0;
+      for (let m = 0; m < state.M; m++) {
+        dRe += wRe[m] * sv.re[m] + wIm[m] * sv.im[m];
+        dIm += wRe[m] * sv.im[m] - wIm[m] * sv.re[m];
+      }
+      const gainNorm = dRe * dRe + dIm * dIm;
+      const x = pad.l + (i / steps) * pw;
+      const y = pad.t + ph * (1 - Math.min(1, gainNorm));
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  plotCurve(wExRe, wExIm, "#38bdf8", [5, 4]);
+  plotCurve(wDnnRe, wDnnIm, "#f43f5e");
+
+  const domX = pad.l + ((targetUe.ch.dominantAngle + Math.PI / 2) / Math.PI) * pw;
+  ctx.strokeStyle = "#10b981";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(domX, pad.t); ctx.lineTo(domX, pad.t + ph); ctx.stroke();
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "10px sans-serif";
+  ctx.fillText("-90°", pad.l, h - 8);
+  ctx.fillText("0°", pad.l + pw / 2 - 5, h - 8);
+  ctx.fillText("+90°", pad.l + pw - 22, h - 8);
+  ctx.fillText("1.0", 12, pad.t + 10);
+  ctx.fillText("0.0", 12, pad.t + ph);
+}
+
+function drawSnrChart() {
+  const { ctx, w, h } = setupCanvas("cvSnr");
+  ctx.clearRect(0, 0, w, h);
+  if (!state.snrSweep) return;
+
+  const { snrs, rExArr, rDnnArr, rRndArr } = state.snrSweep;
+  const pad = { l: 38, r: 14, t: 15, b: 26 };
+  const pw = w - pad.l - pad.r;
+  const ph = h - pad.t - pad.b;
+  const maxY = Math.max(...rExArr, 5) * 1.12;
+  ctx.strokeStyle = "#1e293b";
+  ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+  function drawLine(arr, color, dash = []) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash(dash);
+    ctx.beginPath();
+    arr.forEach((val, idx) => {
+      const x = pad.l + (idx / (snrs.length - 1)) * pw;
+      const y = pad.t + ph * (1 - val / maxY);
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  drawLine(rExArr, "#10b981");
+  drawLine(rDnnArr, "#f43f5e", [5, 3]);
+  drawLine(rRndArr, "#64748b");
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "10px sans-serif";
+  ctx.fillText("-10 dB", pad.l, h - 8);
+  ctx.fillText("10 dB", pad.l + pw * 0.55, h - 8);
+  ctx.fillText("25 dB", pad.l + pw - 24, h - 8);
+  ctx.fillText(maxY.toFixed(0), 12, pad.t + 10);
+  ctx.fillText("0", 18, pad.t + ph);
+}
+
+function drawLossChart() {
+  const { ctx, w, h } = setupCanvas("cvLoss");
+  ctx.clearRect(0, 0, w, h);
+  if (state.lossHistory.length === 0) return;
+
+  const pad = { l: 38, r: 32, t: 15, b: 26 };
+  const pw = w - pad.l - pad.r;
+  const ph = h - pad.t - pad.b;
+  ctx.strokeStyle = "#1e293b";
+  ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+  const maxLoss = Math.max(...state.lossHistory, 1);
+  ctx.strokeStyle = "#f59e0b";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  state.lossHistory.forEach((val, idx) => {
+    const x = pad.l + (idx / Math.max(1, state.lossHistory.length - 1)) * pw;
+    const y = pad.t + ph * (1 - val / maxLoss);
+    if (idx === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  state.accHistory.forEach((val, idx) => {
+    const x = pad.l + (idx / Math.max(1, state.accHistory.length - 1)) * pw;
+    const y = pad.t + ph * (1 - val / 100);
+    if (idx === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "10px sans-serif";
+  ctx.fillText("Epoch 1", pad.l, h - 8);
+  ctx.fillText(`Epoch ${state.lossHistory.length}`, pad.l + pw - 38, h - 8);
+  ctx.fillStyle = "#38bdf8";
+  ctx.fillText("100%", w - 28, pad.t + 10);
+  ctx.fillStyle = "#f59e0b";
+  ctx.fillText(maxLoss.toFixed(1), 12, pad.t + 10);
+}
+
+function updateLiveKPIsAndTable() {
+  if (!state.cb || state.ues.length === 0) return;
+  const kpiDnn = evaluateMultiUserKPI(state.ues, state.cb, state.snrDb, "dnn");
+  const kpiEx = evaluateMultiUserKPI(state.ues, state.cb, state.snrDb, "ex");
+
+  const avgLiveSinr = state.ues.reduce((acc, u) => acc + u.sinrDb, 0) / state.ues.length;
+  const hoCount = state.ues.filter(u => u.servingBsId > 1).length;
+
+  document.getElementById("kpiAcc").textContent = `${state.top1Acc.toFixed(1)}% / ${state.top3Acc.toFixed(1)}%`;
+  document.getElementById("kpiRate").textContent = `${kpiDnn.sumRate.toFixed(2)} bps/Hz`;
+  document.getElementById("kpiRateSub").textContent = `Vét cạn: ${kpiEx.sumRate.toFixed(2)} bps/Hz`;
+  document.getElementById("kpiSinr").textContent = `${avgLiveSinr.toFixed(1)} dB`;
+  document.getElementById("kpiSinrSub").textContent = `gNB-1: ${state.ues.length - hoCount} UE | gNB-2..5: ${hoCount} UE`;
+  document.getElementById("kpiSpeed").textContent = `${state.speedup.toFixed(1)}x nhanh hơn`;
+
+  const tbody = document.getElementById("ueTableBody");
+  tbody.innerHTML = state.ues.map((u, idx) => {
+    const tag = u.ch.isBlocked
+      ? `<span class="tag-nlos">NLoS</span>`
+      : `<span class="tag-los">LoS</span>`;
+    const bsSpan = u.servingBsId === 1
+      ? `<span class="tag-gnb1">gNodeB-1</span>`
+      : `<span class="tag-gnb-sub">gNodeB-${u.servingBsId}</span>`;
+    const color = u.sinrDb >= 10 ? "#10b981" : (u.sinrDb >= 2 ? "#f59e0b" : "#f43f5e");
+    return `<tr class="ue-row ${idx === state.selectedUeIdx ? "selected" : ""}" onclick="selectUE(${idx})">
+      <td>${u.profile.icon} UE${u.id}</td>
+      <td>${bsSpan}</td>
+      <td>${tag}</td>
+      <td style="color:${color}; font-weight:600">${u.sinrDb.toFixed(1)} dB</td>
+    </tr>`;
+  }).join("");
+}
+
+function selectUE(idx) {
+  state.selectedUeIdx = idx;
+  drawBeamPattern();
+  updateLiveKPIsAndTable();
+}
+window.selectUE = selectUE;
+
+function refreshStaticChartsAndKPIs() {
+  updateLiveKPIsAndTable();
+  drawBeamPattern();
+  drawSnrChart();
+  drawLossChart();
+}
+
+// ============================================================================
+// 6. ĐIỀU KHIỂN CAMERA 3D & VÒNG LẶP DI CHUYỂN NGẪU NHIÊN 60 FPS
+// ============================================================================
+const cv3D = document.getElementById("cv3D");
+let isRotating = false;
+let lastPtr = { x: 0, y: 0 };
+let downPtr = { x: 0, y: 0 };
+
+cv3D.addEventListener("pointerdown", e => {
+  isRotating = true;
+  lastPtr = { x: e.clientX, y: e.clientY };
+  downPtr = { x: e.clientX, y: e.clientY };
+});
+
+window.addEventListener("pointermove", e => {
+  if (!isRotating) return;
+  const dx = e.clientX - lastPtr.x;
+  const dy = e.clientY - lastPtr.y;
+  lastPtr = { x: e.clientX, y: e.clientY };
+
+  state.cam.yaw += dx * 0.008;
+  state.cam.pitch = Math.max(0.08, Math.min(1.48, state.cam.pitch + dy * 0.007));
+});
+
+window.addEventListener("pointerup", e => {
+  if (!isRotating) return;
+  isRotating = false;
+  if (Math.hypot(e.clientX - downPtr.x, e.clientY - downPtr.y) < 6) {
+    const rect = cv3D.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    let bestIdx = -1, minD = 22;
+    state.ues.forEach((ue, idx) => {
+      const d = Math.hypot(px - ue.screenPos.x, py - ue.screenPos.y);
+      if (d < minD) { minD = d; bestIdx = idx; }
+    });
+    if (bestIdx !== -1) selectUE(bestIdx);
+  }
+});
+
+cv3D.addEventListener("wheel", e => {
+  e.preventDefault();
+  state.cam.dist = Math.max(1.0, Math.min(4.6, state.cam.dist + e.deltaY * 0.0018));
+}, { passive: false });
+
+document.getElementById("camIso").addEventListener("click", () => {
+  state.cam = { yaw: -0.38, pitch: 0.50, dist: 2.95, targetX: 0, targetY: 1.02, targetZ: 0.10 };
+});
+document.getElementById("camTower").addEventListener("click", () => {
+  state.cam = { yaw: 0.0, pitch: 0.22, dist: 1.85, targetX: 0, targetY: 1.15, targetZ: 0.14 };
+});
+document.getElementById("camTop").addEventListener("click", () => {
+  state.cam = { yaw: 0.0, pitch: 1.46, dist: 3.15, targetX: 0, targetY: 1.02, targetZ: 0.05 };
+});
+document.getElementById("camZoomIn").addEventListener("click", () => {
+  state.cam.dist = Math.max(1.0, state.cam.dist - 0.3);
+});
+document.getElementById("camZoomOut").addEventListener("click", () => {
+  state.cam.dist = Math.min(4.6, state.cam.dist + 0.3);
+});
+
+document.getElementById("selM").addEventListener("change", e => {
+  state.M = parseInt(e.target.value, 10);
+  document.getElementById("lblM").textContent = state.M;
+  runTrainingAndSimulation();
+});
+
+document.getElementById("rngK").addEventListener("input", e => {
+  state.K = parseInt(e.target.value, 10);
+  document.getElementById("lblK").textContent = state.K;
+  initUEs("urban");
+  refreshStaticChartsAndKPIs();
+});
+
+document.getElementById("rngSNR").addEventListener("input", e => {
+  state.snrDb = parseInt(e.target.value, 10);
+  document.getElementById("lblSNR").textContent = `${state.snrDb} dB`;
+  updateUEBeamsAndSINR();
+  refreshStaticChartsAndKPIs();
+});
+
+document.getElementById("rngPaths").addEventListener("input", e => {
+  state.numPaths = parseInt(e.target.value, 10);
+  document.getElementById("lblPaths").textContent = state.numPaths;
+  initUEs("urban");
+  refreshStaticChartsAndKPIs();
+});
+
+document.getElementById("preUrban").addEventListener("click", () => {
+  generateWideCityLayout("default");
+  initUEs("urban");
+  refreshStaticChartsAndKPIs();
+});
+
+document.getElementById("preEdge").addEventListener("click", () => {
+  state.obstaclesEnabled = true;
+  document.getElementById("btnObstacles").textContent = "🏢 14 Tòa nhà & 4 Trạm vệ tinh (Bật)";
+  document.getElementById("btnObstacles").classList.add("active");
+  initUEs("edge");
+  refreshStaticChartsAndKPIs();
+});
+
+document.getElementById("preDense").addEventListener("click", () => {
+  state.K = 14;
+  document.getElementById("rngK").value = 14;
+  document.getElementById("lblK").textContent = 14;
+  initUEs("urban");
+  refreshStaticChartsAndKPIs();
+});
+
+const btnHandover = document.getElementById("btnHandover");
+btnHandover.addEventListener("click", () => {
+  state.handoverEnabled = !state.handoverEnabled;
+  btnHandover.textContent = state.handoverEnabled
+    ? "📡 Phối hợp & Handover đa trạm (Bật)"
+    : "📡 Phối hợp & Handover đa trạm (Tắt - Gây nhiễu biên)";
+  btnHandover.classList.toggle("active", state.handoverEnabled);
+  updateUEBeamsAndSINR();
+  recomputeSnrSweep();
+  refreshStaticChartsAndKPIs();
+});
+
+const btnObstacles = document.getElementById("btnObstacles");
+btnObstacles.addEventListener("click", () => {
+  state.obstaclesEnabled = !state.obstaclesEnabled;
+  btnObstacles.textContent = state.obstaclesEnabled
+    ? "🏢 14 Tòa nhà & 4 Trạm vệ tinh (Bật)"
+    : "🏢 14 Tòa nhà & 4 Trạm vệ tinh (Tắt)";
+  btnObstacles.classList.toggle("active", state.obstaclesEnabled);
+  for (const ue of state.ues) {
+    ue.ch = generateUrban3DChannel(state.M, state.numPaths, ue.angle, ue.dist, ue.z, state.obstaclesEnabled, state.buildings);
+  }
+  updateUEBeamsAndSINR();
+  recomputeSnrSweep();
+  refreshStaticChartsAndKPIs();
+});
+
+document.getElementById("btnRun").addEventListener("click", runTrainingAndSimulation);
+
+const btnMove = document.getElementById("btnMove");
+btnMove.addEventListener("click", () => {
+  state.moving = !state.moving;
+  btnMove.textContent = state.moving
+    ? "⏸ UE & UAV di chuyển ngẫu nhiên (Bật)"
+    : "▶ UE & UAV di chuyển ngẫu nhiên (Tắt)";
+  btnMove.classList.toggle("active", state.moving);
+});
+
+const btnOrbit = document.getElementById("btnOrbit");
+btnOrbit.addEventListener("click", () => {
+  state.autoOrbit = !state.autoOrbit;
+  btnOrbit.textContent = state.autoOrbit
+    ? "🔄 Tự động xoay Camera 360° (Đang bật)"
+    : "🔄 Tự động xoay Camera 360° (Tắt)";
+  btnOrbit.classList.toggle("active", state.autoOrbit);
+});
+
+let frameCounter = 0;
+function animateLoop() {
+  state.wavePhase = (state.wavePhase + 0.012) % 1.0;
+
+  if (state.autoOrbit && !isRotating) {
+    state.cam.yaw += 0.003;
+  }
+
+  if (state.moving && state.cb) {
+    let changed = false;
+    for (const ue of state.ues) {
+      const dx = ue.targetX - ue.x;
+      const dy = ue.targetY - ue.y;
+      const dz = ue.targetZ - ue.z;
+      const distToTarget = Math.hypot(dx, dy, dz);
+
+      // Nếu đã đến gần điểm đích ngẫu nhiên hoặc ngẫu nhiên đổi hướng bất chợt (xác suất nhỏ)
+      if (distToTarget < 0.06 || Math.random() < 0.004) {
+        assignRandomWaypoint(ue);
+      } else {
+        // Cộng thêm nhiễu hướng nhẹ để đường đi uyển chuyển tự nhiên
+        const jitterX = (Math.random() - 0.5) * 0.0022;
+        const jitterY = (Math.random() - 0.5) * 0.0022;
+        const nx = ue.x + (dx / distToTarget) * ue.speed + jitterX;
+        const ny = ue.y + (dy / distToTarget) * ue.speed + jitterY;
+        const nz = ue.z + (dz / distToTarget) * (ue.speed * 0.5);
+
+        const nextDist = Math.hypot(nx, ny);
+        const nextAng = Math.atan2(nx, Math.max(0.05, ny));
+
+        // Kiểm tra biên vùng phủ & va chạm tường tòa nhà (đối với thiết bị mặt đất)
+        if (
+          nextDist < 0.25 ||
+          nextDist > 1.94 ||
+          Math.abs(nextAng) > Math.PI / 2.25 ||
+          isInsideBuilding(nx, ny, nz)
+        ) {
+          assignRandomWaypoint(ue);
+        } else {
+          ue.x = nx;
+          ue.y = ny;
+          ue.z = nz;
+          ue.angle = nextAng;
+          ue.dist = nextDist;
+        }
+      }
+
+      if (frameCounter % 4 === 0) {
+        ue.trail.push({ x: ue.x, y: ue.y, z: ue.z });
+        if (ue.trail.length > 26) ue.trail.shift();
+        ue.ch = generateUrban3DChannel(state.M, state.numPaths, ue.angle, ue.dist, ue.z, state.obstaclesEnabled, state.buildings);
+        changed = true;
+      }
+    }
+    if (changed) {
+      updateUEBeamsAndSINR();
+      if (frameCounter % 8 === 0) {
+        drawBeamPattern();
+        updateLiveKPIsAndTable();
+      }
+    }
+  }
+
+  draw3DScene();
+  frameCounter++;
+  requestAnimationFrame(animateLoop);
+}
+
+window.addEventListener("resize", () => {
+  draw3DScene();
+  drawBeamPattern();
+  drawSnrChart();
+  drawLossChart();
+});
+
+window.addEventListener("load", () => {
+  generateWideCityLayout("default");
+  runTrainingAndSimulation();
+  requestAnimationFrame(animateLoop);
+});
+</script>
+</body>
+</html>
