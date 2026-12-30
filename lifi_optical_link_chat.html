@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Li-Fi Optical Link &amp; Chat — Hệ thống Truyền tin Quang học 40kHz</title>
+  <title>Li-Fi Optical Terminal — Hệ thống Truyền tin Quang học Li-Fi 40kHz</title>
   <style>
     /* =========================================================================
-       BIẾN THIẾT KẾ (DESIGN TOKENS) — GIAO DIỆN SÁNG, TỐI GIẢN, THUYẾT TRÌNH
+       THIẾT KẾ TỐI GIẢN, SÁNG RÕ CHO THUYẾT TRÌNH KỸ THUẬT (KHÔNG CẦN CDN)
        ========================================================================= */
     :root {
       --bg-page: #f1f5f9;
@@ -36,15 +36,15 @@
       --amber-border: #f59e0b;
       --amber-text: #92400e;
 
-      --gray-bg: #f1f5f9;
-      --gray-border: #94a3b8;
-      --gray-text: #334155;
+      --slate-bg: #f8fafc;
+      --slate-border: #94a3b8;
+      --slate-text: #334155;
 
       --radius-lg: 16px;
       --radius-md: 12px;
       --radius-sm: 8px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.06);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
     }
 
     * {
@@ -63,9 +63,9 @@
       flex-direction: column;
     }
 
-    .app-container {
+    .app-shell {
       width: 100%;
-      max-width: 1040px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 16px;
       display: flex;
@@ -74,9 +74,6 @@
       flex: 1;
     }
 
-    /* =========================================================================
-       HEADER & THANH CÔNG CỤ
-       ========================================================================= */
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -84,8 +81,17 @@
       box-shadow: var(--shadow-sm);
     }
 
-    .top-bar {
+    /* =========================================================================
+       1. HEADER & THANH CHUYỂN CHẾ ĐỘ (#tx, #rx, #split)
+       ========================================================================= */
+    .header-card {
       padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header-top {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -99,7 +105,7 @@
       gap: 12px;
     }
 
-    .brand-icon {
+    .brand-badge {
       width: 42px;
       height: 42px;
       border-radius: 12px;
@@ -109,84 +115,97 @@
       align-items: center;
       justify-content: center;
       font-size: 20px;
-      position: relative;
       flex-shrink: 0;
       box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25);
     }
 
-    .rx-flash-dot {
-      position: absolute;
-      top: -3px;
-      right: -3px;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #94a3b8;
-      border: 2px solid #ffffff;
-      transition: background 0.2s, transform 0.2s;
-    }
-
-    .rx-flash-dot.flashing {
-      background: #10b981;
-      transform: scale(1.35);
-      box-shadow: 0 0 10px #10b981;
-    }
-
     .brand h1 {
-      font-size: 1.12rem;
-      font-weight: 700;
+      font-size: 1.15rem;
+      font-weight: 800;
       letter-spacing: -0.01em;
+      color: var(--text-main);
     }
 
     .brand p {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: var(--text-light);
     }
 
-    .toolbar-actions {
+    .header-controls {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
 
-    .select-box {
+    /* Công tắc gạt Chế độ Demo nổi bật */
+    .demo-switch-wrap {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 10px;
+      padding: 6px 12px;
+      border-radius: 999px;
       background: var(--bg-subtle);
       border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      padding: 6px 10px;
+      cursor: pointer;
+      user-select: none;
       font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    .select-box select {
-      border: none;
-      background: transparent;
       font-weight: 600;
       color: var(--text-main);
-      font-size: 0.85rem;
-      outline: none;
-      cursor: pointer;
+      transition: all 0.2s ease;
     }
 
+    .demo-switch-wrap.active {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-text);
+    }
+
+    .switch-track {
+      width: 38px;
+      height: 22px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      position: relative;
+      transition: background 0.2s ease;
+    }
+
+    .demo-switch-wrap.active .switch-track {
+      background: #f59e0b;
+    }
+
+    .switch-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .demo-switch-wrap.active .switch-thumb {
+      transform: translateX(16px);
+    }
+
+    /* Nút bấm chuẩn */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 7px;
       padding: 8px 14px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong);
-      background: var(--bg-card);
+      background: #ffffff;
       color: var(--text-main);
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
-      min-height: 36px;
+      min-height: 38px;
     }
 
     .btn:hover:not(:disabled) {
@@ -225,12 +244,6 @@
       border-color: #dc2626;
     }
 
-    .btn-demo-active {
-      background: var(--amber-bg);
-      border-color: var(--amber-border);
-      color: var(--amber-text);
-    }
-
     .btn-success {
       background: #10b981;
       border-color: #10b981;
@@ -239,44 +252,29 @@
 
     .btn-success:hover:not(:disabled) {
       background: #059669;
+      border-color: #059669;
     }
 
-    /* =========================================================================
-       CẢNH BÁO TRÌNH DUYỆT KHÔNG HỖ TRỢ WEB SERIAL
-       ========================================================================= */
-    .browser-warning {
-      display: none;
-      background: var(--amber-bg);
-      border: 1px solid var(--amber-border);
-      color: var(--amber-text);
-      padding: 12px 16px;
+    .btn-lg {
+      padding: 12px 22px;
+      font-size: 0.96rem;
       border-radius: var(--radius-md);
-      font-size: 0.88rem;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
     }
 
-    .browser-warning.show {
-      display: flex;
-    }
-
-    /* =========================================================================
-       3 TAB CHỌN CHẾ ĐỘ HOẠT ĐỘNG
-       ========================================================================= */
+    /* Thanh tab chọn vai trò */
     .mode-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      padding: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
     }
 
     .mode-tab {
-      border: 1px solid transparent;
+      border: 1px solid var(--border);
       background: var(--bg-subtle);
       border-radius: var(--radius-md);
-      padding: 10px 12px;
+      padding: 10px 14px;
       text-align: left;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -294,7 +292,7 @@
 
     .mode-tab-title {
       display: block;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 700;
       color: var(--text-main);
     }
@@ -303,148 +301,89 @@
       color: #0369a1;
     }
 
-    .mode-tab-desc {
+    .mode-tab-sub {
       display: block;
-      font-size: 0.75rem;
+      font-size: 0.76rem;
       color: var(--text-light);
       margin-top: 2px;
     }
 
-    /* Thanh kết nối cổng COM theo từng chế độ */
-    .connection-bar {
-      padding: 12px 16px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--bg-subtle);
-      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-    }
-
-    .port-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .port-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 10px;
-      background: #ffffff;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      font-size: 0.82rem;
-    }
-
-    .status-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #94a3b8;
-      display: inline-block;
-    }
-
-    .status-dot.connected {
-      background: #10b981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
-    }
-
-    .tx-only-note {
-      font-size: 0.8rem;
-      color: var(--amber-text);
+    /* Cảnh báo trình duyệt không hỗ trợ Web Serial */
+    .browser-note {
+      display: none;
       background: var(--amber-bg);
-      border: 1px solid #fde68a;
-      padding: 6px 10px;
-      border-radius: var(--radius-sm);
-      display: none;
-    }
-
-    .tx-only-note.show {
-      display: inline-block;
-    }
-
-    /* Thanh điều khiển Demo */
-    .demo-bar {
-      display: none;
-      padding: 10px 16px;
-      background: #fffbeb;
-      border: 1px solid #fcd34d;
+      border: 1px solid var(--amber-border);
+      color: var(--amber-text);
       border-radius: var(--radius-md);
+      padding: 11px 16px;
+      font-size: 0.86rem;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
-      font-size: 0.85rem;
-      color: var(--amber-text);
     }
 
-    .demo-bar.show {
+    .browser-note.show {
       display: flex;
     }
 
     /* =========================================================================
-       BẢNG TRẠNG THÁI ÁNH SÁNG CỠ LỚN (OPTICAL SIGNAL BANNER)
+       2. BẢNG TRẠNG THÁI ÁNH SÁNG CỠ LỚN (OPTICAL LINK STATUS BANNER)
        ========================================================================= */
-    .optical-banner {
+    .status-banner {
       border-radius: var(--radius-lg);
-      padding: 20px 24px;
-      border: 2px solid var(--gray-border);
-      background: var(--gray-bg);
-      color: var(--gray-text);
+      padding: 18px 22px;
+      border: 2px solid var(--slate-border);
+      background: var(--slate-bg);
+      color: var(--slate-text);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
       flex-wrap: wrap;
-      transition: all 0.25s ease;
       box-shadow: var(--shadow-md);
+      transition: all 0.25s ease;
     }
 
-    .optical-banner.state-ok {
+    .status-banner.state-ok {
       background: var(--green-bg);
       border-color: var(--green-border);
       color: var(--green-text);
     }
 
-    .optical-banner.state-lost {
+    .status-banner.state-lost {
       background: var(--red-bg);
       border-color: var(--red-border);
       color: var(--red-text);
     }
 
-    .optical-left {
+    .status-left {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
     }
 
-    .signal-orb {
-      width: 26px;
-      height: 26px;
+    .optical-orb {
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background: #94a3b8;
       flex-shrink: 0;
-      position: relative;
     }
 
-    .optical-banner.state-ok .signal-orb {
+    .status-banner.state-ok .optical-orb {
       background: var(--green-dot);
-      animation: breatheGreen 1.8s infinite ease-in-out;
+      animation: pulseGreen 1.8s infinite ease-in-out;
     }
 
-    .optical-banner.state-lost .signal-orb {
+    .status-banner.state-lost .optical-orb {
       background: var(--red-dot);
       animation: pulseRed 1.2s infinite ease-in-out;
     }
 
-    @keyframes breatheGreen {
+    @keyframes pulseGreen {
       0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); transform: scale(1); }
-      50% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); transform: scale(1.08); }
+      50% { box-shadow: 0 0 0 11px rgba(16, 185, 129, 0); transform: scale(1.08); }
     }
 
     @keyframes pulseRed {
@@ -452,300 +391,415 @@
       50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
     }
 
-    .optical-title {
-      font-size: 1.25rem;
+    .status-title {
+      font-size: 1.18rem;
       font-weight: 800;
       letter-spacing: 0.01em;
-      line-height: 1.25;
     }
 
-    .optical-sub {
-      font-size: 0.88rem;
+    .status-sub {
+      font-size: 0.86rem;
       opacity: 0.9;
-      margin-top: 4px;
-    }
-
-    .optical-meta {
-      text-align: right;
-      font-size: 0.82rem;
-      font-variant-numeric: tabular-nums;
-      background: rgba(255, 255, 255, 0.65);
-      padding: 8px 14px;
-      border-radius: var(--radius-md);
-      border: 1px solid rgba(15, 23, 42, 0.08);
-      min-width: 170px;
-    }
-
-    .optical-meta strong {
-      display: block;
-      font-size: 1.05rem;
       margin-top: 2px;
     }
 
     /* =========================================================================
-       KHUNG CHAT CHÍNH
+       3. VÙNG NỘI DUNG CHÍNH: 1 CỘT (TX / RX) HOẶC 2 CỘT SONG SONG (SPLIT)
        ========================================================================= */
-    .chat-card {
-      display: flex;
-      flex-direction: column;
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
       flex: 1;
-      min-height: 360px;
-      overflow: hidden;
     }
 
-    .chat-header {
-      padding: 10px 16px;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.82rem;
-      color: var(--text-muted);
+    .workspace.split-view {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
     }
 
-    .chat-stats {
-      display: flex;
-      gap: 14px;
-      font-weight: 600;
-    }
-
-    .chat-feed {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px;
+    .panel {
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      background: #ffffff;
-      max-height: 400px;
-      min-height: 220px;
+      gap: 16px;
     }
 
-    .msg-row {
-      display: flex;
-      flex-direction: column;
-      max-width: 78%;
-      animation: fadeUp 0.18s ease-out;
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .msg-row.tx {
-      align-self: flex-end;
-      align-items: flex-end;
-    }
-
-    .msg-row.rx {
-      align-self: flex-start;
-      align-items: flex-start;
-    }
-
-    .msg-row.sys {
-      align-self: center;
-      max-width: 90%;
-    }
-
-    .msg-bubble {
-      padding: 10px 14px;
-      border-radius: 14px;
-      font-size: 0.94rem;
-      word-break: break-word;
-      white-space: pre-wrap;
-    }
-
-    .msg-row.tx .msg-bubble {
-      background: var(--primary);
-      color: #ffffff;
-      border-bottom-right-radius: 4px;
-    }
-
-    .msg-row.rx .msg-bubble {
-      background: #f0fdf4;
-      color: #064e3b;
-      border: 1px solid #bbf7d0;
-      border-bottom-left-radius: 4px;
-    }
-
-    .msg-row.sys .msg-bubble {
-      background: var(--bg-subtle);
-      color: var(--text-light);
-      border: 1px solid var(--border);
-      font-size: 0.78rem;
-      padding: 5px 12px;
-      border-radius: 999px;
-    }
-
-    .msg-time {
-      font-size: 0.72rem;
-      color: var(--text-light);
-      margin-top: 3px;
-      padding: 0 4px;
-    }
-
-    /* =========================================================================
-       KHU VỰC NHẬP TIN & KHÓA/MỞ KHÓA TỰ ĐỘNG
-       ========================================================================= */
-    .composer-area {
-      border-top: 1px solid var(--border);
-      padding: 14px 16px;
-      background: var(--bg-subtle);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .composer-lock-banner {
+    .panel.hidden {
       display: none;
-      padding: 9px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--red-bg);
-      border: 1px solid #fca5a5;
-      color: var(--red-text);
-      font-size: 0.85rem;
-      font-weight: 600;
     }
 
-    .composer-lock-banner.show {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .rx-only-footer {
-      display: none;
-      padding: 10px 14px;
-      border-radius: var(--radius-sm);
-      background: var(--primary-soft);
-      color: #0369a1;
-      font-size: 0.85rem;
-      font-weight: 500;
-    }
-
-    .rx-only-footer.show {
-      display: block;
-    }
-
-    .composer-options {
+    .panel-header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 0.8rem;
-      color: var(--text-muted);
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
     }
 
-    .checkbox-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .checkbox-label input {
-      width: 15px;
-      height: 15px;
-      accent-color: var(--primary);
-      cursor: pointer;
-    }
-
-    .byte-counter {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: #e2e8f0;
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 800;
       color: var(--text-main);
-    }
-
-    .byte-counter.limit-warn {
-      background: #fee2e2;
-      color: #b91c1c;
-    }
-
-    .composer-form {
       display: flex;
+      align-items: center;
       gap: 8px;
     }
 
-    .composer-input {
-      flex: 1;
-      padding: 11px 14px;
+    .role-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .role-tag.tx {
+      background: var(--primary-soft);
+      color: #0369a1;
+    }
+
+    .role-tag.rx {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border: 1px solid #a7f3d0;
+    }
+
+    .serial-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .port-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+    }
+
+    .port-badge.connected {
+      background: var(--green-bg);
+      border-color: #6ee7b7;
+      color: var(--green-text);
+    }
+
+    .port-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .port-badge.connected .port-dot {
+      background: #10b981;
+    }
+
+    /* =========================================================================
+       GIAO DIỆN BÊN PHÁT (TX) — CHỈ GÕ CHỮ VÀ PHÁT
+       ========================================================================= */
+    .tx-lock-alert {
+      display: none;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--red-bg);
+      border: 1px solid #fca5a5;
+      color: var(--red-text);
+      font-size: 0.88rem;
+      font-weight: 700;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tx-lock-alert.show {
+      display: flex;
+    }
+
+    .tx-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tx-textarea {
+      width: 100%;
+      min-height: 130px;
+      padding: 16px;
       border-radius: var(--radius-md);
       border: 2px solid var(--border-strong);
-      font-size: 0.95rem;
       font-family: inherit;
-      outline: none;
-      background: #ffffff;
+      font-size: 1.15rem;
       color: var(--text-main);
+      background: #ffffff;
+      resize: vertical;
+      outline: none;
       transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
     }
 
-    .composer-input.ready-green {
-      border-color: #10b981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
-    }
-
-    .composer-input:focus:not(:disabled) {
+    .tx-textarea:focus:not(:disabled) {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+      box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.14);
     }
 
-    .composer-input:disabled {
+    .tx-textarea.ready-border:not(:disabled) {
+      border-color: #10b981;
+    }
+
+    .tx-textarea:disabled {
       background: #e2e8f0;
       border-color: #cbd5e1;
       color: #64748b;
       cursor: not-allowed;
     }
 
-    .tx-confirm-box {
-      display: none;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 8px 12px;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      font-size: 0.82rem;
-    }
-
-    .tx-confirm-box.show {
+    .tx-meta-row {
       display: flex;
-    }
-
-    /* =========================================================================
-       NHẬT KÝ KỸ THUẬT (CÓ THỂ THU GỌN / MỞ RỘNG)
-       ========================================================================= */
-    .tech-log-details {
-      padding: 10px 16px;
-    }
-
-    .tech-log-details summary {
-      cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 600;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
       color: var(--text-muted);
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
       user-select: none;
+    }
+
+    .check-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .byte-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .byte-badge.over {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    /* Thanh trạng thái 1 dòng gọn gàng dưới ô nhập (không có khung chat) */
+    .tx-last-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .tx-last-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .tx-led {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .tx-led.flash {
+      background: #0ea5e9;
+      box-shadow: 0 0 12px 3px rgba(14, 165, 233, 0.75);
+      transform: scale(1.25);
+    }
+
+    .tx-last-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       GIAO DIỆN BÊN THU (RX) — CHỈ HIỆN TIN NHẮN ĐÃ NHẬN (KHÔNG Ô NHẬP)
+       ========================================================================= */
+    .rx-latest-card {
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong);
+      background: var(--bg-subtle);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .rx-latest-card.highlight {
+      border-color: #10b981;
+      background: #ecfdf5;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
+    }
+
+    .rx-latest-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-light);
+    }
+
+    .rx-latest-content {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.35;
+      word-break: break-word;
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+    }
+
+    .rx-latest-content.empty {
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--text-light);
+      font-style: italic;
+    }
+
+    /* Bảng danh sách tin đã nhận tối giản */
+    .rx-history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .rx-history-head h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .rx-table-wrap {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      max-height: 290px;
+      overflow-y: auto;
+      background: #ffffff;
+    }
+
+    .rx-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .rx-table thead th {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-weight: 700;
+      text-align: left;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+    }
+
+    .rx-table tbody td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .rx-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .rx-table tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .col-num {
+      width: 46px;
+      color: var(--text-light);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .col-time {
+      width: 92px;
+      color: var(--text-light);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      white-space: nowrap;
+    }
+
+    .col-msg {
+      font-weight: 600;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .empty-row td {
+      text-align: center;
+      color: var(--text-light);
+      padding: 20px 12px;
+      font-style: italic;
+    }
+
+    /* =========================================================================
+       4. CHÂN TRANG THU GỌN — NHẬT KÝ CỔNG SERIAL KỸ THUẬT
+       ========================================================================= */
+    .tech-details {
+      padding: 10px 16px;
+    }
+
+    .tech-details summary {
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
     }
 
     .tech-log-box {
       margin-top: 10px;
       background: #0f172a;
       color: #cbd5e1;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.78rem;
       padding: 10px 12px;
       border-radius: var(--radius-sm);
-      max-height: 160px;
+      max-height: 150px;
       overflow-y: auto;
       line-height: 1.45;
     }
@@ -755,8 +809,8 @@
       padding: 2px 0;
     }
 
-    /* Toast thông báo nhỏ góc dưới */
-    .toast-container {
+    /* Toast thông báo nổi nhẹ */
+    .toast-box {
       position: fixed;
       bottom: 18px;
       right: 18px;
@@ -774,321 +828,323 @@
       border-radius: var(--radius-sm);
       font-size: 0.84rem;
       box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
-      animation: fadeUp 0.2s ease-out;
     }
 
-    /* Responsive cho màn hình nhỏ */
-    @media (max-width: 720px) {
+    /* Responsive trên màn hình nhỏ */
+    @media (max-width: 820px) {
       .mode-tabs {
         grid-template-columns: 1fr;
       }
-      .optical-banner {
-        padding: 16px;
+      .workspace.split-view {
+        grid-template-columns: 1fr;
       }
-      .optical-title {
-        font-size: 1.05rem;
-      }
-      .optical-meta {
-        width: 100%;
-        text-align: left;
-      }
-      .composer-form {
-        flex-direction: column;
+      .rx-latest-content {
+        font-size: 1.35rem;
       }
     }
   </style>
 </head>
 <body>
-  <div class="app-container">
+  <div class="app-shell">
 
-    <!-- 1. HEADER & THANH CÔNG CỤ CHUNG -->
-    <header class="card top-bar">
-      <div class="brand">
-        <div class="brand-icon" title="Li-Fi 40kHz">
-          ☀
-          <span id="rxFlashDot" class="rx-flash-dot" title="Đèn báo nhận gói tin"></span>
+    <!-- 1. HEADER & CHUYỂN CHẾ ĐỘ (#tx, #rx, #split) -->
+    <header class="card header-card">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-badge" aria-hidden="true">☀</div>
+          <div>
+            <h1>Hệ thống Truyền tin Quang học Li-Fi 40kHz</h1>
+            <p>Li-Fi Optical Terminal • Truyền 1 chiều (ATmega328P • Manchester • CRC-8 • 9600 baud)</p>
+          </div>
         </div>
-        <div>
-          <h1>Li-Fi Optical Link &amp; Chat</h1>
-          <p>Giao tiếp quang học 40kHz qua Web Serial (ATmega328P / Arduino)</p>
+
+        <div class="header-controls">
+          <!-- Nút giả lập che tay (chỉ hiện khi Chế độ Demo đang bật) -->
+          <button id="demoLightBtn" type="button" class="btn btn-danger" style="display:none;">
+            Giả lập: Che tay (Mất ánh sáng)
+          </button>
+
+          <!-- Công tắc bật/tắt Chế độ Demo -->
+          <div id="demoSwitch" class="demo-switch-wrap" role="switch" aria-checked="false" tabindex="0">
+            <span>Chế độ Demo</span>
+            <div class="switch-track"><div class="switch-thumb"></div></div>
+          </div>
         </div>
       </div>
 
-      <div class="toolbar-actions">
-        <label class="select-box" for="baudSelect">
-          <span>Baud:</span>
-          <select id="baudSelect">
-            <option value="9600" selected>9600</option>
-            <option value="115200">115200</option>
-          </select>
-        </label>
-
-        <button id="demoBtn" type="button" class="btn">Chế độ Demo: Tắt</button>
-        <button id="soundBtn" type="button" class="btn" title="Bật/tắt tiếng bíp khi nhận tin">Âm báo: Bật</button>
-        <button id="clearChatBtn" type="button" class="btn">Xóa lịch sử</button>
+      <!-- 3 Tab chế độ đồng bộ với URL hash (#tx, #rx, #split) -->
+      <div class="mode-tabs" role="tablist">
+        <button type="button" class="mode-tab" data-mode="tx">
+          <span class="mode-tab-title">Máy Phát (TX)</span>
+          <span class="mode-tab-sub">Chỉ hiện khung gõ chữ để phát ánh sáng (#tx)</span>
+        </button>
+        <button type="button" class="mode-tab" data-mode="rx">
+          <span class="mode-tab-title">Máy Thu (RX)</span>
+          <span class="mode-tab-sub">Chỉ hiện tin nhắn nhận được (#rx)</span>
+        </button>
+        <button type="button" class="mode-tab active" data-mode="split">
+          <span class="mode-tab-title">Xem song song (Demo / 1 PC)</span>
+          <span class="mode-tab-sub">Trái: Bên Phát • Phải: Bên Thu (#split)</span>
+        </button>
       </div>
     </header>
 
     <!-- CẢNH BÁO TRÌNH DUYỆT KHÔNG HỖ TRỢ WEB SERIAL -->
-    <div id="browserWarning" class="browser-warning">
+    <div id="browserNote" class="browser-note">
       <span>
-        <strong>Lưu ý:</strong> Trình duyệt hiện tại không hỗ trợ <strong>Web Serial API</strong> (như Firefox/Safari). Hãy mở file này bằng <strong>Google Chrome</strong> hoặc <strong>Microsoft Edge</strong> để kết nối cổng USB/COM. Bạn vẫn có thể dùng <strong>Chế độ Demo</strong> ngay bây giờ.
+        <strong>Lưu ý trình duyệt:</strong> Trình duyệt này không hỗ trợ <strong>Web Serial API</strong> (ví dụ Firefox/Safari). Hãy mở trang bằng <strong>Google Chrome</strong> hoặc <strong>Microsoft Edge</strong> để cắm cổng COM thật. Bạn vẫn có thể bật <strong>Chế độ Demo</strong> để dùng thử ngay.
       </span>
-      <button id="enableDemoFromWarn" type="button" class="btn btn-primary">Bật Chế độ Demo</button>
+      <button id="enableDemoQuickBtn" type="button" class="btn btn-primary">Bật Chế độ Demo</button>
     </div>
 
-    <!-- 2. CHỌN CHẾ ĐỘ HOẠT ĐỘNG (3 TAB) & KẾT NỐI CỔNG COM -->
-    <section class="card">
-      <div class="mode-tabs" role="tablist">
-        <button type="button" class="mode-tab" data-mode="RX">
-          <span class="mode-tab-title">1. PC Thu (RX) — Báo ánh sáng &amp; Nhận tin</span>
-          <span class="mode-tab-desc">Dùng trên máy tính Thu (kết nối 1 cổng COM Bo Thu)</span>
-        </button>
-        <button type="button" class="mode-tab" data-mode="TX">
-          <span class="mode-tab-title">2. PC Phát (TX) — Gõ &amp; Gửi tin</span>
-          <span class="mode-tab-desc">Dùng trên máy tính Phát (kết nối 1 cổng COM Bo Phát)</span>
-        </button>
-        <button type="button" class="mode-tab active" data-mode="BOTH">
-          <span class="mode-tab-title">3. Cả 2 mạch trên 1 PC (TX + RX)</span>
-          <span class="mode-tab-desc">Khuyên dùng để demo tự động khóa/mở ô nhập theo ánh sáng</span>
-        </button>
-      </div>
-
-      <div class="connection-bar">
-        <div class="port-group">
-          <!-- Nút kết nối cổng COM RX -->
-          <div id="rxPortControl" class="port-pill">
-            <span id="rxDot" class="status-dot"></span>
-            <span id="rxPortLabel">COM Thu (RX): Chưa nối</span>
-            <button id="connectRxBtn" type="button" class="btn btn-primary">Kết nối COM RX</button>
-          </div>
-
-          <!-- Nút kết nối cổng COM TX -->
-          <div id="txPortControl" class="port-pill">
-            <span id="txDot" class="status-dot"></span>
-            <span id="txPortLabel">COM Phát (TX): Chưa nối</span>
-            <button id="connectTxBtn" type="button" class="btn btn-primary">Kết nối COM TX</button>
-          </div>
-        </div>
-
-        <div id="txOnlyNote" class="tx-only-note">
-          Lưu ý: Mạch phát 1 chiều không có cảm biến thu ngược — hãy quan sát đèn xanh trên PC Thu / OLED trước khi gửi.
-        </div>
-      </div>
-    </section>
-
-    <!-- THANH ĐIỀU KHIỂN CHẾ ĐỘ DEMO (CHỈ HIỆN KHI BẬT DEMO) -->
-    <section id="demoBar" class="demo-bar">
-      <div>
-        <strong>Chế độ Demo đang bật:</strong> Không cần cắm mạch thật. Thử bấm chuyển trạng thái ánh sáng để xem cơ chế tự khóa/mở ô gõ chữ.
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button id="demoToggleLightBtn" type="button" class="btn btn-danger">Giả lập: Che tay (Mất ánh sáng)</button>
-        <button id="demoSendSampleRxBtn" type="button" class="btn">Nhận thử tin mẫu</button>
-      </div>
-    </section>
-
-    <!-- 3. BẢNG TRẠNG THÁI ÁNH SÁNG CỠ LỚN (TRỌNG TÂM) -->
-    <section id="opticalBanner" class="optical-banner">
-      <div class="optical-left">
-        <div class="signal-orb" aria-hidden="true"></div>
+    <!-- 2. BẢNG TRẠNG THÁI ÁNH SÁNG CỠ LỚN -->
+    <section id="statusBanner" class="status-banner">
+      <div class="status-left">
+        <div class="optical-orb" aria-hidden="true"></div>
         <div>
-          <div id="opticalTitle" class="optical-title">CHƯA KẾT NỐI CỔNG USB — Bấm nút Kết nối cổng COM để bắt đầu</div>
-          <div id="opticalSub" class="optical-sub">Chọn đúng chế độ máy tính ở phía trên và kết nối cổng COM (mặc định 9600 baud).</div>
+          <div id="statusTitle" class="status-title">CHƯA KẾT NỐI CỔNG USB — Bấm "Kết nối cổng COM (9600 baud)"</div>
+          <div id="statusSub" class="status-sub">Hoặc bật công tắc Chế độ Demo ở góc trên để chạy thử không cần phần cứng.</div>
         </div>
-      </div>
-      <div class="optical-meta">
-        <span id="opticalMetaLabel">Thời gian ổn định</span>
-        <strong id="opticalTimer">00:00</strong>
       </div>
     </section>
 
-    <!-- 4. KHUNG CHAT & KHU VỰC NHẬP TIN -->
-    <main class="card chat-card">
-      <div class="chat-header">
-        <span>Khung trò chuyện quang học</span>
-        <div class="chat-stats">
-          <span>Đã gửi (TX): <span id="txCount">0</span></span>
-          <span>Đã nhận (RX): <span id="rxCount">0</span></span>
-        </div>
-      </div>
+    <!-- 3. VÙNG LÀM VIỆC CHÍNH (BÊN PHÁT TX / BÊN THU RX / SONG SONG) -->
+    <main id="workspace" class="workspace split-view">
 
-      <div id="chatFeed" class="chat-feed">
-        <div class="msg-row sys">
-          <div class="msg-bubble">Sẵn sàng. Hãy kết nối cổng COM hoặc bật Chế độ Demo để bắt đầu kiểm tra tia sáng Li-Fi.</div>
+      <!-- ===============================================================
+           PANEL TRÁI: BÊN PHÁT (TX) — CHỈ GÕ CHỮ, KHÔNG BONG BÓNG CHAT
+           =============================================================== -->
+      <section id="txPanel" class="card panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="role-tag tx">Bên Phát — TX</span>
+            <span>Nhập văn bản phát qua tia sáng</span>
+          </div>
+          <div id="txSerialBar" class="serial-bar">
+            <span id="txPortBadge" class="port-badge">
+              <span class="port-dot"></span>
+              <span id="txPortText">Chưa kết nối</span>
+            </span>
+            <button id="connectTxBtn" type="button" class="btn btn-primary">Kết nối cổng COM Phát (TX)</button>
+            <button id="disconnectTxBtn" type="button" class="btn btn-danger" style="display:none;">Ngắt kết nối</button>
+          </div>
         </div>
-      </div>
 
-      <!-- Khu vực nhập tin -->
-      <div class="composer-area">
-        <!-- Thông báo khi đang ở Chế độ 1 (Chỉ PC Thu RX) -->
-        <div id="rxOnlyFooter" class="rx-only-footer">
-          Máy tính này đang ở chế độ <strong>PC Thu (RX)</strong> — Chỉ theo dõi trạng thái ánh sáng và hiển thị tin nhắn nhận được.
+        <!-- Cảnh báo khóa ô nhập khi mất ánh sáng -->
+        <div id="txLockAlert" class="tx-lock-alert">
+          <span>⚠️</span>
+          <span id="txLockText">MẤT ÁNH SÁNG — KHÔNG THỂ GỬI TIN NHẮN</span>
         </div>
 
-        <!-- Phần điều khiển nhập liệu cho Chế độ 2 (TX) và Chế độ 3 (BOTH) -->
-        <div id="composerControls" style="display:flex; flex-direction:column; gap:10px;">
-          <!-- Thông báo khóa đỏ ngay trên ô nhập -->
-          <div id="composerLockBanner" class="composer-lock-banner">
-            <span>⛔</span>
-            <span id="composerLockText">Mất ánh sáng — Không thể gửi tin nhắn</span>
+        <!-- Khung nhập tin nhắn duy nhất -->
+        <form id="txForm" class="tx-form">
+          <textarea
+            id="txInput"
+            class="tx-textarea"
+            placeholder="Nhập nội dung cần phát qua tia sáng... (Nhấn Enter để phát)"
+            autocomplete="off"
+          ></textarea>
+
+          <div class="tx-meta-row">
+            <label class="check-label">
+              <input id="stripAccentChk" type="checkbox" checked />
+              <span>Tự động bỏ dấu tiếng Việt (khớp màn hình OLED)</span>
+            </label>
+            <span id="byteCounter" class="byte-badge">0 / 60 byte</span>
           </div>
 
-          <!-- Tùy chọn riêng cho Chế độ 2 (Chỉ PC Phát TX) -->
-          <div id="txConfirmBox" class="tx-confirm-box">
-            <label class="checkbox-label">
-              <input type="checkbox" id="requireConfirmChk" />
-              <span>Chỉ gửi khi đã xác nhận có sáng</span>
-            </label>
-            <label class="checkbox-label" id="manualLightWrap" style="display:none; color:#065f46; font-weight:600;">
-              <input type="checkbox" id="manualLightConfirmedChk" />
-              <span>Tôi đã thấy báo XANH trên PC Thu / OLED</span>
-            </label>
-          </div>
+          <button id="sendTxBtn" type="submit" class="btn btn-primary btn-lg">
+            Phát tín hiệu (Enter)
+          </button>
+        </form>
 
-          <!-- Tùy chọn bỏ dấu & bộ đếm byte -->
-          <div class="composer-options">
-            <label class="checkbox-label">
-              <input type="checkbox" id="stripAccentChk" checked />
-              <span>Tự động bỏ dấu tiếng Việt (hiển thị đẹp trên OLED)</span>
-            </label>
-            <span id="byteCounter" class="byte-counter">0 / 60 byte</span>
+        <!-- Thanh trạng thái 1 dòng tối giản báo gói vừa phát + đèn LED chớp -->
+        <div class="tx-last-bar">
+          <div class="tx-last-left">
+            <span id="txOpticalLed" class="tx-led" title="Đèn báo xung phát quang học"></span>
+            <span id="txLastText" class="tx-last-text">Chưa phát gói tin nào.</span>
           </div>
+          <span id="txCountLabel" style="font-weight:700; white-space:nowrap;">Tổng phát: 0</span>
+        </div>
+      </section>
 
-          <!-- Ô nhập chữ & nút Gửi -->
-          <form id="chatForm" class="composer-form">
-            <input
-              id="msgInput"
-              type="text"
-              class="composer-input"
-              placeholder="Nhập tin nhắn để phát qua tia sáng Li-Fi..."
-              autocomplete="off"
-            />
-            <button id="sendBtn" type="submit" class="btn btn-primary" style="min-width:110px;">
-              Gửi tin
+      <!-- ===============================================================
+           PANEL PHẢI: BÊN THU (RX) — CHỈ HIỆN TIN NHẮN ĐÃ NHẬN
+           =============================================================== -->
+      <section id="rxPanel" class="card panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="role-tag rx">Bên Thu — RX</span>
+            <span>Màn hình nhận tín hiệu</span>
+          </div>
+          <div class="serial-bar">
+            <button id="beepToggleBtn" type="button" class="btn" title="Bật/tắt tiếng bíp khi có tin mới">
+              Âm báo bíp: Bật
             </button>
-          </form>
+            <div id="rxSerialControls" class="serial-bar">
+              <span id="rxPortBadge" class="port-badge">
+                <span class="port-dot"></span>
+                <span id="rxPortText">Chưa kết nối</span>
+              </span>
+              <button id="connectRxBtn" type="button" class="btn btn-primary">Kết nối cổng COM Thu (RX)</button>
+              <button id="disconnectRxBtn" type="button" class="btn btn-danger" style="display:none;">Ngắt kết nối</button>
+            </div>
+          </div>
         </div>
-      </div>
+
+        <!-- Khung hiển thị tin nhắn vừa nhận cỡ lớn -->
+        <div id="rxLatestCard" class="rx-latest-card">
+          <div class="rx-latest-label">
+            <span>Tin nhắn vừa nhận</span>
+            <span id="rxLatestTime">--:--:--</span>
+          </div>
+          <div id="rxLatestContent" class="rx-latest-content empty">
+            Đang chờ tín hiệu ánh sáng...
+          </div>
+        </div>
+
+        <!-- Bảng danh sách tin đã nhận (không phải bong bóng chat) -->
+        <div class="rx-history-head">
+          <h3>Danh sách tin đã nhận (<span id="rxTotalCount">0</span>)</h3>
+          <button id="clearRxBtn" type="button" class="btn">Xóa danh sách</button>
+        </div>
+
+        <div class="rx-table-wrap">
+          <table class="rx-table">
+            <thead>
+              <tr>
+                <th class="col-num">#</th>
+                <th class="col-time">Thời gian</th>
+                <th>Nội dung nhận được</th>
+              </tr>
+            </thead>
+            <tbody id="rxTableBody">
+              <tr class="empty-row">
+                <td colspan="3">Chưa có tin nhắn nào được nhận.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
     </main>
 
-    <!-- 5. NHẬT KÝ KỸ THUẬT (THU GỌN / MỞ RỘNG) -->
-    <details class="card tech-log-details">
+    <!-- 4. CHÂN TRANG THU GỌN — NHẬT KÝ CỔNG SERIAL (KỸ THUẬT) -->
+    <details class="card tech-details">
       <summary>
-        <span>Nhật ký kỹ thuật (Serial Raw Log)</span>
-        <span id="logCountBadge" style="font-weight:400; font-size:0.78rem;">0 dòng</span>
+        <span>Nhật ký cổng Serial (kỹ thuật)</span>
+        <span id="techLogCount" style="font-weight:400; font-size:0.78rem;">0 dòng</span>
       </summary>
       <div id="techLogBox" class="tech-log-box">
-        <div class="tech-log-line">[Hệ thống] Chờ dữ liệu từ cổng Serial...</div>
+        <div class="tech-log-line">[Hệ thống] Sẵn sàng — Tốc độ chuẩn 9600 baud.</div>
       </div>
     </details>
 
   </div>
 
   <!-- Khung thông báo Toast -->
-  <div id="toastContainer" class="toast-container"></div>
+  <div id="toastBox" class="toast-box"></div>
 
   <script>
     // =========================================================================
-    // CẤU HÌNH & TRẠNG THÁI ỨNG DỤNG
+    // CẤU HÌNH HỆ THỐNG & TRẠNG THÁI (STATE)
     // =========================================================================
+    const BAUD_RATE = 9600;
     const MAX_PAYLOAD_BYTES = 60;
-    const HEARTBEAT_TIMEOUT_MS = 3000; // Quá 3 giây không có heartbeat -> Mất ánh sáng
+    const RX_HEARTBEAT_TIMEOUT_MS = 3500; // 3.5 giây không có heartbeat -> Mất ánh sáng
 
     const state = {
-      mode: 'BOTH',              // 'RX' | 'TX' | 'BOTH'
+      mode: 'split',          // 'tx' | 'rx' | 'split'
       isDemo: false,
       demoLightOk: true,
-      soundEnabled: true,
+      beepEnabled: true,
 
-      // Trạng thái cổng Serial RX
+      // Cổng COM Phát (TX)
+      txPort: null,
+      txReader: null,
+      txConnected: false,
+      txReadActive: false,
+
+      // Cổng COM Thu (RX)
       rxPort: null,
       rxReader: null,
       rxConnected: false,
       rxReadActive: false,
 
-      // Trạng thái cổng Serial TX
-      txPort: null,
-      txConnected: false,
+      // Trạng thái ánh sáng: 'IDLE' | 'LIGHT_OK' | 'LIGHT_LOST'
+      lightStatus: 'IDLE',
+      usesExplicitHeartbeat: false,
+      lastHeartbeatAt: 0,
 
-      // Trạng thái ánh sáng từ Bo Thu (hoặc Demo)
-      lightStatus: 'DISCONNECTED', // 'DISCONNECTED' | 'LIGHT_OK' | 'LIGHT_LOST'
-      lightOkSince: null,          // Mốc thời gian bắt đầu có ánh sáng ổn định
-      lastHeartbeatAt: 0,          // Mốc nhận STATUS:LIGHT_OK hoặc MSG gần nhất
-
-      txCount: 0,
-      rxCount: 0,
-      logCount: 0
+      txSentCount: 0,
+      rxMessages: [],
+      techLogCount: 0
     };
 
-    // Tham chiếu phần tử DOM
+    // Tham chiếu DOM
     const el = {
-      baudSelect: document.getElementById('baudSelect'),
-      demoBtn: document.getElementById('demoBtn'),
-      soundBtn: document.getElementById('soundBtn'),
-      clearChatBtn: document.getElementById('clearChatBtn'),
-      rxFlashDot: document.getElementById('rxFlashDot'),
-
-      browserWarning: document.getElementById('browserWarning'),
-      enableDemoFromWarn: document.getElementById('enableDemoFromWarn'),
-
+      demoSwitch: document.getElementById('demoSwitch'),
+      demoLightBtn: document.getElementById('demoLightBtn'),
       modeTabs: document.querySelectorAll('.mode-tab'),
-      rxPortControl: document.getElementById('rxPortControl'),
-      txPortControl: document.getElementById('txPortControl'),
-      rxDot: document.getElementById('rxDot'),
-      txDot: document.getElementById('txDot'),
-      rxPortLabel: document.getElementById('rxPortLabel'),
-      txPortLabel: document.getElementById('txPortLabel'),
-      connectRxBtn: document.getElementById('connectRxBtn'),
+      browserNote: document.getElementById('browserNote'),
+      enableDemoQuickBtn: document.getElementById('enableDemoQuickBtn'),
+
+      statusBanner: document.getElementById('statusBanner'),
+      statusTitle: document.getElementById('statusTitle'),
+      statusSub: document.getElementById('statusSub'),
+
+      workspace: document.getElementById('workspace'),
+      txPanel: document.getElementById('txPanel'),
+      rxPanel: document.getElementById('rxPanel'),
+
+      // TX elements
+      txSerialBar: document.getElementById('txSerialBar'),
+      txPortBadge: document.getElementById('txPortBadge'),
+      txPortText: document.getElementById('txPortText'),
       connectTxBtn: document.getElementById('connectTxBtn'),
-      txOnlyNote: document.getElementById('txOnlyNote'),
-
-      demoBar: document.getElementById('demoBar'),
-      demoToggleLightBtn: document.getElementById('demoToggleLightBtn'),
-      demoSendSampleRxBtn: document.getElementById('demoSendSampleRxBtn'),
-
-      opticalBanner: document.getElementById('opticalBanner'),
-      opticalTitle: document.getElementById('opticalTitle'),
-      opticalSub: document.getElementById('opticalSub'),
-      opticalMetaLabel: document.getElementById('opticalMetaLabel'),
-      opticalTimer: document.getElementById('opticalTimer'),
-
-      txCount: document.getElementById('txCount'),
-      rxCount: document.getElementById('rxCount'),
-      chatFeed: document.getElementById('chatFeed'),
-
-      rxOnlyFooter: document.getElementById('rxOnlyFooter'),
-      composerControls: document.getElementById('composerControls'),
-      composerLockBanner: document.getElementById('composerLockBanner'),
-      composerLockText: document.getElementById('composerLockText'),
-
-      txConfirmBox: document.getElementById('txConfirmBox'),
-      requireConfirmChk: document.getElementById('requireConfirmChk'),
-      manualLightWrap: document.getElementById('manualLightWrap'),
-      manualLightConfirmedChk: document.getElementById('manualLightConfirmedChk'),
-
+      disconnectTxBtn: document.getElementById('disconnectTxBtn'),
+      txLockAlert: document.getElementById('txLockAlert'),
+      txLockText: document.getElementById('txLockText'),
+      txForm: document.getElementById('txForm'),
+      txInput: document.getElementById('txInput'),
       stripAccentChk: document.getElementById('stripAccentChk'),
       byteCounter: document.getElementById('byteCounter'),
-      chatForm: document.getElementById('chatForm'),
-      msgInput: document.getElementById('msgInput'),
-      sendBtn: document.getElementById('sendBtn'),
+      sendTxBtn: document.getElementById('sendTxBtn'),
+      txOpticalLed: document.getElementById('txOpticalLed'),
+      txLastText: document.getElementById('txLastText'),
+      txCountLabel: document.getElementById('txCountLabel'),
 
+      // RX elements
+      beepToggleBtn: document.getElementById('beepToggleBtn'),
+      rxSerialControls: document.getElementById('rxSerialControls'),
+      rxPortBadge: document.getElementById('rxPortBadge'),
+      rxPortText: document.getElementById('rxPortText'),
+      connectRxBtn: document.getElementById('connectRxBtn'),
+      disconnectRxBtn: document.getElementById('disconnectRxBtn'),
+      rxLatestCard: document.getElementById('rxLatestCard'),
+      rxLatestTime: document.getElementById('rxLatestTime'),
+      rxLatestContent: document.getElementById('rxLatestContent'),
+      rxTotalCount: document.getElementById('rxTotalCount'),
+      clearRxBtn: document.getElementById('clearRxBtn'),
+      rxTableBody: document.getElementById('rxTableBody'),
+
+      // Tech log & toast
       techLogBox: document.getElementById('techLogBox'),
-      logCountBadge: document.getElementById('logCountBadge'),
-      toastContainer: document.getElementById('toastContainer')
+      techLogCount: document.getElementById('techLogCount'),
+      toastBox: document.getElementById('toastBox')
     };
 
     const textEncoder = new TextEncoder();
 
     // =========================================================================
-    // TIỆN ÍCH: THỜI GIAN, BỎ DẤU TIẾNG VIỆT, ÂM THANH, TOAST, LOG
+    // TIỆN ÍCH CHUNG
     // =========================================================================
-    function nowTimeStr() {
+    function getTimeStr() {
       return new Date().toTimeString().split(' ')[0];
     }
 
-    /** Bỏ dấu tiếng Việt để hiển thị đẹp trên màn hình OLED 0.96" và tiết kiệm byte */
-    function stripVietnameseAccents(str) {
+    /** Bỏ dấu tiếng Việt để khớp màn hình OLED 0.96" và tối ưu 60 byte */
+    function stripVietnamese(str) {
       return str
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
@@ -1096,23 +1152,20 @@
         .replace(/Đ/g, 'D');
     }
 
-    /** Chuẩn bị chuỗi gửi thực tế theo tùy chọn bỏ dấu */
-    function getPreparedPayload(rawText) {
-      const cleaned = rawText.replace(/[\r\n]+/g, ' ');
-      return el.stripAccentChk.checked ? stripVietnameseAccents(cleaned) : cleaned;
+    function prepareTxText(raw) {
+      const singleLine = raw.replace(/[\r\n]+/g, ' ');
+      return el.stripAccentChk.checked ? stripVietnamese(singleLine) : singleLine;
     }
 
-    /** Tính số byte UTF-8 của chuỗi */
-    function getUtf8ByteLength(str) {
+    function getByteLength(str) {
       return textEncoder.encode(str).length;
     }
 
-    /** Hiện thông báo Toast ngắn gọn */
     function showToast(msg) {
       const div = document.createElement('div');
       div.className = 'toast';
       div.textContent = msg;
-      el.toastContainer.appendChild(div);
+      el.toastBox.appendChild(div);
       setTimeout(() => {
         div.style.opacity = '0';
         div.style.transition = 'opacity 0.25s';
@@ -1120,25 +1173,23 @@
       }, 2800);
     }
 
-    /** Ghi 1 dòng vào Nhật ký kỹ thuật */
-    function appendTechLog(text) {
-      state.logCount++;
-      el.logCountBadge.textContent = `${state.logCount} dòng`;
-      const line = document.createElement('div');
-      line.className = 'tech-log-line';
-      line.textContent = `[${nowTimeStr()}] ${text}`;
-      el.techLogBox.appendChild(line);
-      // Giới hạn 200 dòng để trình duyệt luôn mượt
+    function logTech(text) {
+      state.techLogCount++;
+      el.techLogCount.textContent = `${state.techLogCount} dòng`;
+      const row = document.createElement('div');
+      row.className = 'tech-log-line';
+      row.textContent = `[${getTimeStr()}] ${text}`;
+      el.techLogBox.appendChild(row);
       if (el.techLogBox.children.length > 200) {
         el.techLogBox.removeChild(el.techLogBox.firstChild);
       }
       el.techLogBox.scrollTop = el.techLogBox.scrollHeight;
     }
 
-    /** Phát tiếng bíp nhẹ bằng Web Audio API khi nhận tin nhắn */
+    /** Phát tiếng bíp nhẹ bằng Web Audio API khi nhận tin mới */
     let audioCtx = null;
-    function playBeep() {
-      if (!state.soundEnabled) return;
+    function playRxBeep() {
+      if (!state.beepEnabled) return;
       try {
         if (!audioCtx) {
           audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1147,8 +1198,8 @@
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(920, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(1240, audioCtx.currentTime + 0.08);
+        osc.frequency.setValueAtTime(940, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1260, audioCtx.currentTime + 0.08);
         gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
         osc.connect(gain);
@@ -1158,281 +1209,394 @@
       } catch (_) {}
     }
 
-    /** Nháy đèn báo nhận tin trên logo */
-    function flashRxIndicator() {
-      el.rxFlashDot.classList.add('flashing');
-      setTimeout(() => el.rxFlashDot.classList.remove('flashing'), 400);
+    /** Chớp đèn LED quang học ngắn trên thanh trạng thái Bên Phát */
+    function flashTxLed() {
+      el.txOpticalLed.classList.add('flash');
+      setTimeout(() => el.txOpticalLed.classList.remove('flash'), 260);
     }
 
     // =========================================================================
-    // HIỂN THỊ TIN NHẮN TRONG KHUNG CHAT
+    // ĐỒNG BỘ CHẾ ĐỘ VỚI URL HASH (#tx, #rx, #split)
     // =========================================================================
-    function addChatMessage(type, text) {
-      const row = document.createElement('div');
-      row.className = `msg-row ${type}`;
+    function readModeFromHash() {
+      const h = (window.location.hash || '').replace('#', '').toLowerCase();
+      if (h === 'tx' || h === 'rx' || h === 'split') return h;
+      return 'split';
+    }
 
-      const bubble = document.createElement('div');
-      bubble.className = 'msg-bubble';
-      bubble.textContent = text;
-      row.appendChild(bubble);
+    function setMode(newMode, updateHash = true) {
+      state.mode = newMode;
+      if (updateHash && window.location.hash !== `#${newMode}`) {
+        window.location.hash = newMode;
+      }
+      renderUI();
+    }
 
-      if (type === 'tx' || type === 'rx') {
-        const time = document.createElement('div');
-        time.className = 'msg-time';
-        time.textContent = `${type === 'tx' ? 'Đã phát' : 'Đã nhận'} • ${nowTimeStr()}`;
-        row.appendChild(time);
+    // =========================================================================
+    // CẬP NHẬT TOÀN BỘ GIAO DIỆN
+    // =========================================================================
+    function updateByteCounter() {
+      const prepared = prepareTxText(el.txInput.value);
+      const bytes = getByteLength(prepared);
+      el.byteCounter.textContent = `${bytes} / ${MAX_PAYLOAD_BYTES} byte`;
+      el.byteCounter.classList.toggle('over', bytes > MAX_PAYLOAD_BYTES);
+    }
+
+    function renderRxTable() {
+      el.rxTotalCount.textContent = state.rxMessages.length;
+      if (state.rxMessages.length === 0) {
+        el.rxTableBody.innerHTML = '<tr class="empty-row"><td colspan="3">Chưa có tin nhắn nào được nhận.</td></tr>';
+        el.rxLatestContent.textContent = 'Đang chờ tín hiệu ánh sáng...';
+        el.rxLatestContent.classList.add('empty');
+        el.rxLatestTime.textContent = '--:--:--';
+        return;
       }
 
-      el.chatFeed.appendChild(row);
-      el.chatFeed.scrollTop = el.chatFeed.scrollHeight;
-
-      if (type === 'tx') {
-        state.txCount++;
-        el.txCount.textContent = state.txCount;
-      } else if (type === 'rx') {
-        state.rxCount++;
-        el.rxCount.textContent = state.rxCount;
-      }
+      // Hiển thị tin mới nhất lên trên cùng trong bảng
+      const rowsHtml = state.rxMessages
+        .slice()
+        .reverse()
+        .map((item) => {
+          const safeMsg = item.text
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+          return `
+            <tr>
+              <td class="col-num">${item.id}</td>
+              <td class="col-time">${item.time}</td>
+              <td class="col-msg">${safeMsg}</td>
+            </tr>
+          `;
+        })
+        .join('');
+      el.rxTableBody.innerHTML = rowsHtml;
     }
 
-    // =========================================================================
-    // QUẢN LÝ TRẠNG THÁI ÁNH SÁNG & TỰ ĐỘNG KHÓA/MỞ Ô GÕ CHỮ
-    // =========================================================================
-    function setLightStatus(newStatus) {
-      if (newStatus === 'LIGHT_OK') {
-        state.lastHeartbeatAt = Date.now();
-        if (state.lightStatus !== 'LIGHT_OK') {
-          state.lightOkSince = Date.now();
-        }
-      } else {
-        state.lightOkSince = null;
-      }
-      state.lightStatus = newStatus;
-      renderAllUI();
-    }
-
-    /** Định dạng giây thành MM:SS */
-    function formatDuration(ms) {
-      const totalSec = Math.max(0, Math.floor(ms / 1000));
-      const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
-      const s = String(totalSec % 60).padStart(2, '0');
-      return `${m}:${s}`;
-    }
-
-    /** Cập nhật toàn bộ giao diện theo trạng thái hiện tại */
-    function renderAllUI() {
-      // 1. Tab chế độ
-      el.modeTabs.forEach((tab) => {
-        tab.classList.toggle('active', tab.dataset.mode === state.mode);
+    function renderUI() {
+      // 1. Tab chế độ & Bố cục 1 cột / 2 cột
+      el.modeTabs.forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.mode === state.mode);
       });
 
-      // 2. Hiển thị nút kết nối COM phù hợp với chế độ
-      el.rxPortControl.style.display = (state.mode === 'RX' || state.mode === 'BOTH') ? 'inline-flex' : 'none';
-      el.txPortControl.style.display = (state.mode === 'TX' || state.mode === 'BOTH') ? 'inline-flex' : 'none';
-      el.txOnlyNote.classList.toggle('show', state.mode === 'TX');
+      el.workspace.classList.toggle('split-view', state.mode === 'split');
+      el.txPanel.classList.toggle('hidden', state.mode === 'rx');
+      el.rxPanel.classList.toggle('hidden', state.mode === 'tx');
 
-      // Trạng thái từng nút COM
-      el.rxDot.classList.toggle('connected', state.rxConnected);
-      el.rxPortLabel.textContent = state.rxConnected ? 'COM Thu (RX): Đã kết nối' : 'COM Thu (RX): Chưa nối';
-      el.connectRxBtn.textContent = state.rxConnected ? 'Ngắt COM RX' : 'Kết nối COM RX';
-      el.connectRxBtn.className = state.rxConnected ? 'btn btn-danger' : 'btn btn-primary';
-
-      el.txDot.classList.toggle('connected', state.txConnected);
-      el.txPortLabel.textContent = state.txConnected ? 'COM Phát (TX): Đã kết nối' : 'COM Phát (TX): Chưa nối';
-      el.connectTxBtn.textContent = state.txConnected ? 'Ngắt COM TX' : 'Kết nối COM TX';
-      el.connectTxBtn.className = state.txConnected ? 'btn btn-danger' : 'btn btn-primary';
-
-      // Khóa chọn baud khi đang kết nối cổng thật
-      el.baudSelect.disabled = state.rxConnected || state.txConnected;
-
-      // 3. Thanh Demo
-      el.demoBtn.textContent = state.isDemo ? 'Chế độ Demo: Đang bật' : 'Chế độ Demo: Tắt';
-      el.demoBtn.className = state.isDemo ? 'btn btn-demo-active' : 'btn';
-      el.demoBar.classList.toggle('show', state.isDemo);
+      // 2. Công tắc Demo & nút Giả lập che tay
+      el.demoSwitch.classList.toggle('active', state.isDemo);
+      el.demoSwitch.setAttribute('aria-checked', String(state.isDemo));
+      el.demoLightBtn.style.display = state.isDemo ? 'inline-flex' : 'none';
 
       if (state.isDemo) {
         if (state.demoLightOk) {
-          el.demoToggleLightBtn.textContent = 'Giả lập: Che tay (Mất ánh sáng)';
-          el.demoToggleLightBtn.className = 'btn btn-danger';
+          el.demoLightBtn.textContent = 'Giả lập: Che tay (Mất ánh sáng)';
+          el.demoLightBtn.className = 'btn btn-danger';
         } else {
-          el.demoToggleLightBtn.textContent = 'Giả lập: Đang có ánh sáng';
-          el.demoToggleLightBtn.className = 'btn btn-success';
+          el.demoLightBtn.textContent = 'Giả lập: Có ánh sáng';
+          el.demoLightBtn.className = 'btn btn-success';
         }
       }
 
-      // 4. Bảng trạng thái ánh sáng cỡ lớn (Optical Signal Banner)
-      el.opticalBanner.classList.remove('state-ok', 'state-lost');
+      // Ẩn cụm nút COM thật khi đang bật Demo cho gọn
+      el.txSerialBar.style.display = state.isDemo ? 'none' : 'flex';
+      el.rxSerialControls.style.display = state.isDemo ? 'none' : 'flex';
 
-      if (state.mode === 'TX' && !state.isDemo) {
-        // Chế độ chỉ PC Phát (không có cảm biến thu trên máy này)
+      // Trạng thái cổng TX
+      el.txPortBadge.classList.toggle('connected', state.txConnected);
+      el.txPortText.textContent = state.txConnected ? 'Đã nối (9600)' : 'Chưa kết nối';
+      el.connectTxBtn.style.display = state.txConnected ? 'none' : 'inline-flex';
+      el.disconnectTxBtn.style.display = state.txConnected ? 'inline-flex' : 'none';
+
+      // Trạng thái cổng RX
+      el.rxPortBadge.classList.toggle('connected', state.rxConnected);
+      el.rxPortText.textContent = state.rxConnected ? 'Đã nối (9600)' : 'Chưa kết nối';
+      el.connectRxBtn.style.display = state.rxConnected ? 'none' : 'inline-flex';
+      el.disconnectRxBtn.style.display = state.rxConnected ? 'inline-flex' : 'none';
+
+      // 3. Xác định trạng thái ánh sáng hiệu lực cho Banner
+      let effectiveStatus = 'IDLE';
+      if (state.isDemo) {
+        effectiveStatus = state.demoLightOk ? 'LIGHT_OK' : 'LIGHT_LOST';
+      } else if (state.mode === 'rx') {
+        effectiveStatus = state.rxConnected ? state.lightStatus : 'IDLE';
+      } else if (state.mode === 'tx') {
         if (!state.txConnected) {
-          el.opticalTitle.textContent = 'CHƯA KẾT NỐI CỔNG USB — Bấm nút Kết nối cổng COM để bắt đầu';
-          el.opticalSub.textContent = 'Hãy kết nối cổng COM của Bo Phát (TX) để bắt đầu gõ tin nhắn.';
-          el.opticalMetaLabel.textContent = 'Trạng thái Bo Phát';
-          el.opticalTimer.textContent = 'Chưa nối';
+          effectiveStatus = 'IDLE';
         } else {
-          el.opticalBanner.classList.add('state-ok');
-          el.opticalTitle.textContent = 'BO PHÁT (TX) ĐÃ SẴN SÀNG — CÓ THỂ GÕ CHỮ';
-          el.opticalSub.textContent = 'Mạch phát 1 chiều không có cảm biến thu ngược. Hãy nhìn đèn xanh trên PC Thu / OLED để chắc chắn đang có ánh sáng.';
-          el.opticalMetaLabel.textContent = 'Tốc độ Serial';
-          el.opticalTimer.textContent = `${el.baudSelect.value} baud`;
+          // Nếu mạch TX có hồi tiếp STATUS:LIGHT_LOST thì báo đỏ, mặc định khi đã nối COM TX là sẵn sàng
+          effectiveStatus = state.lightStatus === 'LIGHT_LOST' ? 'LIGHT_LOST' : 'LIGHT_OK';
         }
       } else {
-        // Chế độ RX, BOTH hoặc Demo
-        const effectiveStatus = state.isDemo
-          ? (state.demoLightOk ? 'LIGHT_OK' : 'LIGHT_LOST')
-          : state.lightStatus;
+        // Chế độ split (1 PC)
+        if (!state.txConnected && !state.rxConnected) {
+          effectiveStatus = 'IDLE';
+        } else if (state.rxConnected) {
+          effectiveStatus = state.lightStatus;
+        } else {
+          effectiveStatus = state.lightStatus === 'LIGHT_LOST' ? 'LIGHT_LOST' : 'LIGHT_OK';
+        }
+      }
 
-        if (effectiveStatus === 'LIGHT_OK') {
-          el.opticalBanner.classList.add('state-ok');
-          el.opticalTitle.textContent = 'ĐÃ NHẬN ÁNH SÁNG — CÓ THỂ GÕ CHỮ';
-          el.opticalSub.textContent = state.isDemo
-            ? 'Đang ở Chế độ Demo — Tín hiệu quang học 40kHz ổn định.'
-            : 'Bo Thu đang nhận tốt sóng mang 40kHz từ Bo Phát.';
-          el.opticalMetaLabel.textContent = 'Tín hiệu ổn định';
-          el.opticalTimer.textContent = state.lightOkSince
-            ? formatDuration(Date.now() - state.lightOkSince)
-            : '00:00';
+      // Cập nhật Banner trạng thái ánh sáng
+      el.statusBanner.classList.remove('state-ok', 'state-lost');
+      if (effectiveStatus === 'LIGHT_OK') {
+        el.statusBanner.classList.add('state-ok');
+        el.statusTitle.textContent =
+          state.mode === 'rx'
+            ? 'ĐÃ NHẬN ÁNH SÁNG — SẴN SÀNG NHẬN TIN'
+            : 'ĐÃ NHẬN ÁNH SÁNG — CÓ THỂ GÕ CHỮ';
+        el.statusSub.textContent = state.isDemo
+          ? 'Đang ở Chế độ Demo — Đường truyền quang học 40kHz ổn định.'
+          : 'Kết nối cổng COM (9600 baud) ổn định, tín hiệu quang sẵn sàng.';
+      } else if (effectiveStatus === 'LIGHT_LOST') {
+        el.statusBanner.classList.add('state-lost');
+        el.statusTitle.textContent = '⚠️ MẤT ÁNH SÁNG — KHÔNG THỂ GỬI TIN NHẮN';
+        el.statusSub.textContent = 'Tia sáng đang bị che khuất, lệch hướng hoặc Bo Phát chưa chiếu vào cảm biến BPW34.';
+      } else {
+        el.statusTitle.textContent = 'CHƯA KẾT NỐI CỔNG USB — Bấm "Kết nối cổng COM (9600 baud)"';
+        el.statusSub.textContent = 'Chọn đúng cổng COM của mạch Li-Fi, hoặc bật Chế độ Demo ở góc trên để chạy thử ngay.';
+      }
+
+      // 4. Cơ chế tự động khóa / mở ô gõ chữ bên Phát (TX)
+      let canTypeAndSend = false;
+      let lockReason = '';
+
+      if (state.isDemo) {
+        if (state.demoLightOk) {
+          canTypeAndSend = true;
+        } else {
+          canTypeAndSend = false;
+          lockReason = 'MẤT ÁNH SÁNG — KHÔNG THỂ GỬI TIN NHẮN';
+        }
+      } else {
+        if (!state.txConnected) {
+          canTypeAndSend = false;
+          lockReason = 'Vui lòng bấm "Kết nối cổng COM Phát (TX)" ở 9600 baud để bắt đầu gõ chữ.';
         } else if (effectiveStatus === 'LIGHT_LOST') {
-          el.opticalBanner.classList.add('state-lost');
-          el.opticalTitle.textContent = 'MẤT ÁNH SÁNG — KHÔNG THỂ GỬI TIN NHẮN';
-          el.opticalSub.textContent = 'Tia sáng đang bị che khuất, lệch hướng hoặc Bo Phát chưa bật.';
-          el.opticalMetaLabel.textContent = 'Tín hiệu quang';
-          el.opticalTimer.textContent = 'MẤT SÁNG';
+          canTypeAndSend = false;
+          lockReason = 'MẤT ÁNH SÁNG — KHÔNG THỂ GỬI TIN NHẮN';
         } else {
-          el.opticalTitle.textContent = 'CHƯA KẾT NỐI CỔNG USB — Bấm nút Kết nối cổng COM để bắt đầu';
-          el.opticalSub.textContent = 'Kết nối cổng COM Bo Thu (RX) để hệ thống tự động giám sát ánh sáng 40kHz.';
-          el.opticalMetaLabel.textContent = 'Thời gian ổn định';
-          el.opticalTimer.textContent = '00:00';
+          canTypeAndSend = true;
         }
       }
 
-      // 5. Cơ chế Khóa / Mở khóa ô gõ chữ
-      if (state.mode === 'RX') {
-        el.rxOnlyFooter.classList.add('show');
-        el.composerControls.style.display = 'none';
-      } else {
-        el.rxOnlyFooter.classList.remove('show');
-        el.composerControls.style.display = 'flex';
-        el.txConfirmBox.classList.toggle('show', state.mode === 'TX' && !state.isDemo);
-        el.manualLightWrap.style.display = el.requireConfirmChk.checked ? 'inline-flex' : 'none';
-
-        let canSend = false;
-        let lockReason = '';
-
-        if (state.isDemo) {
-          if (state.demoLightOk) {
-            canSend = true;
-          } else {
-            canSend = false;
-            lockReason = 'Mất ánh sáng — Không thể gửi tin nhắn';
-          }
-        } else if (state.mode === 'BOTH') {
-          if (!state.txConnected || !state.rxConnected) {
-            canSend = false;
-            lockReason = 'Vui lòng kết nối đủ cả cổng COM Phát (TX) và cổng COM Thu (RX) để gửi tin.';
-          } else if (state.lightStatus !== 'LIGHT_OK') {
-            canSend = false;
-            lockReason = 'Mất ánh sáng — Không thể gửi tin nhắn';
-          } else {
-            canSend = true;
-          }
-        } else if (state.mode === 'TX') {
-          if (!state.txConnected) {
-            canSend = false;
-            lockReason = 'Chưa kết nối cổng COM Bo Phát (TX) — Không thể gửi tin nhắn.';
-          } else if (el.requireConfirmChk.checked && !el.manualLightConfirmedChk.checked) {
-            canSend = false;
-            lockReason = 'Hãy tích xác nhận đã thấy báo XANH trên PC Thu / OLED trước khi gửi.';
-          } else {
-            canSend = true;
-          }
-        }
-
-        el.msgInput.disabled = !canSend;
-        el.sendBtn.disabled = !canSend;
-        el.msgInput.classList.toggle('ready-green', canSend);
-        el.composerLockBanner.classList.toggle('show', !canSend && Boolean(lockReason));
-        el.composerLockText.textContent = lockReason;
-      }
+      el.txInput.disabled = !canTypeAndSend;
+      el.sendTxBtn.disabled = !canTypeAndSend;
+      el.txInput.classList.toggle('ready-border', canTypeAndSend);
+      el.txLockAlert.classList.toggle('show', !canTypeAndSend && Boolean(lockReason));
+      el.txLockText.textContent = lockReason;
 
       updateByteCounter();
     }
 
-    /** Cập nhật bộ đếm byte x / 60 byte */
-    function updateByteCounter() {
-      const prepared = getPreparedPayload(el.msgInput.value);
-      const bytes = getUtf8ByteLength(prepared);
-      el.byteCounter.textContent = `${bytes} / ${MAX_PAYLOAD_BYTES} byte`;
-      el.byteCounter.classList.toggle('limit-warn', bytes > MAX_PAYLOAD_BYTES);
+    // =========================================================================
+    // XỬ LÝ DỮ LIỆU SERIAL NHẬN TỪ BO THU (RX) VÀ BO PHÁT (TX)
+    // =========================================================================
+    function addReceivedMessage(text) {
+      const time = getTimeStr();
+      const id = state.rxMessages.length + 1;
+      state.rxMessages.push({ id, time, text });
+
+      el.rxLatestContent.textContent = text;
+      el.rxLatestContent.classList.remove('empty');
+      el.rxLatestTime.textContent = time;
+
+      // Hiệu ứng nhấn mạnh ngắn khi có tin mới
+      el.rxLatestCard.classList.add('highlight');
+      setTimeout(() => el.rxLatestCard.classList.remove('highlight'), 700);
+
+      playRxBeep();
+      renderRxTable();
     }
 
-    // =========================================================================
-    // XỬ LÝ GIAO THỨC SERIAL TỪ BO THU (RX)
-    // =========================================================================
-    function handleRxLine(rawLine) {
+    function handleRxSerialLine(rawLine) {
       const line = rawLine.trim();
       if (!line) return;
 
+      // Bỏ qua dòng khởi động mặc định của LiFi_RX.ino
+      if (line.startsWith('Li-Fi RX 40kHz Ready')) {
+        logTech(`RX << ${line}`);
+        return;
+      }
+
+      // Xử lý heartbeat trạng thái ánh sáng
       if (line === 'STATUS:LIGHT_OK') {
-        setLightStatus('LIGHT_OK');
+        state.usesExplicitHeartbeat = true;
+        state.lastHeartbeatAt = Date.now();
+        if (state.lightStatus !== 'LIGHT_OK') {
+          state.lightStatus = 'LIGHT_OK';
+          renderUI();
+        }
         return;
       }
 
       if (line === 'STATUS:LIGHT_LOST') {
-        appendTechLog('RX << STATUS:LIGHT_LOST');
-        setLightStatus('LIGHT_LOST');
+        state.usesExplicitHeartbeat = true;
+        logTech('RX << STATUS:LIGHT_LOST');
+        state.lightStatus = 'LIGHT_LOST';
+        renderUI();
         return;
       }
 
-      if (line.startsWith('MSG:')) {
-        const content = line.slice(4).trim();
-        appendTechLog(`RX << ${line}`);
-        setLightStatus('LIGHT_OK');
-        flashRxIndicator();
-        playBeep();
-        addChatMessage('rx', content || '(Tin nhắn trống)');
+      // Bóc tách nội dung tin nhắn (hỗ trợ cả văn bản thuần lẫn tiền tố MSG:)
+      const msgText = line.startsWith('MSG:') ? line.slice(4).trim() : line;
+      if (!msgText) return;
+
+      logTech(`RX << ${line}`);
+      state.lastHeartbeatAt = Date.now();
+      state.lightStatus = 'LIGHT_OK';
+      addReceivedMessage(msgText);
+      renderUI();
+    }
+
+    function handleTxSerialLine(rawLine) {
+      const line = rawLine.trim();
+      if (!line) return;
+
+      logTech(`TX << ${line}`);
+
+      // Bỏ qua dòng khởi động của LiFi_TX.ino
+      if (line.startsWith('Li-Fi TX 40kHz Ready')) return;
+
+      // Hỗ trợ phản hồi ánh sáng nếu mạch TX có dây feedback
+      if (line === 'STATUS:LIGHT_OK') {
+        state.lightStatus = 'LIGHT_OK';
+        renderUI();
+        return;
+      }
+      if (line === 'STATUS:LIGHT_LOST') {
+        state.lightStatus = 'LIGHT_LOST';
+        renderUI();
         return;
       }
 
-      // Các dòng log kỹ thuật khác từ Arduino
-      appendTechLog(`RX << ${line}`);
+      // Xác nhận [TX OK #n] từ LiFi_TX.ino
+      if (line.startsWith('[TX OK')) {
+        flashTxLed();
+      }
     }
 
     // =========================================================================
-    // KẾT NỐI / NGẮT KẾT NỐI WEB SERIAL API (AN TOÀN)
+    // KẾT NỐI WEB SERIAL API (9600 BAUD)
     // =========================================================================
-    async function connectRxPort() {
-      if (!('serial' in navigator)) {
-        el.browserWarning.classList.add('show');
-        showToast('Trình duyệt không hỗ trợ Web Serial API.');
-        return;
-      }
-      if (state.isDemo) toggleDemo(false);
+    async function startPortReadLoop(port, role) {
+      const decoder = new TextDecoder();
+      let buffer = '';
+      const isTx = role === 'tx';
+
+      if (isTx) state.txReadActive = true;
+      else state.rxReadActive = true;
 
       try {
-        const baudRate = parseInt(el.baudSelect.value, 10) || 9600;
-        const port = await navigator.serial.requestPort();
-        await port.open({ baudRate });
+        const reader = port.readable.getReader();
+        if (isTx) state.txReader = reader;
+        else state.rxReader = reader;
 
-        state.rxPort = port;
-        state.rxConnected = true;
-        state.lightStatus = 'LIGHT_LOST'; // Chờ heartbeat STATUS:LIGHT_OK từ Bo Thu
-        state.lastHeartbeatAt = 0;
-
-        appendTechLog(`Đã kết nối COM Thu (RX) @ ${baudRate} baud.`);
-        addChatMessage('sys', `Đã kết nối cổng COM Thu (RX) ở tốc độ ${baudRate} baud.`);
-        renderAllUI();
-        startRxReadLoop();
+        while (isTx ? state.txReadActive : state.rxReadActive) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value) {
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split(/\r?\n/);
+            buffer = lines.pop();
+            for (const line of lines) {
+              if (isTx) handleTxSerialLine(line);
+              else handleRxSerialLine(line);
+            }
+          }
+        }
       } catch (err) {
-        if (err.name !== 'NotFoundError') {
-          showToast(`Lỗi kết nối COM RX: ${err.message}`);
-          appendTechLog(`Lỗi COM RX: ${err.message}`);
+        if (isTx ? state.txReadActive : state.rxReadActive) {
+          logTech(`Mất kết nối COM ${role.toUpperCase()}: ${err.message}`);
+          showToast(`Cổng COM ${role.toUpperCase()} bị ngắt kết nối.`);
+          if (isTx) await disconnectTx();
+          else await disconnectRx();
+        }
+      } finally {
+        const reader = isTx ? state.txReader : state.rxReader;
+        if (reader) {
+          try { reader.releaseLock(); } catch (_) {}
+          if (isTx) state.txReader = null;
+          else state.rxReader = null;
         }
       }
     }
 
-    async function disconnectRxPort() {
+    async function connectTx() {
+      if (!('serial' in navigator)) {
+        el.browserNote.classList.add('show');
+        showToast('Trình duyệt không hỗ trợ Web Serial API.');
+        return;
+      }
+      if (state.isDemo) setDemoMode(false);
+
+      try {
+        const port = await navigator.serial.requestPort();
+        await port.open({ baudRate: BAUD_RATE });
+        state.txPort = port;
+        state.txConnected = true;
+        if (state.lightStatus === 'IDLE') state.lightStatus = 'LIGHT_OK';
+        logTech(`Đã kết nối COM Phát (TX) @ ${BAUD_RATE} baud.`);
+        showToast('Đã kết nối cổng COM Phát (TX).');
+        renderUI();
+        if (port.readable) startPortReadLoop(port, 'tx');
+      } catch (err) {
+        if (err.name !== 'NotFoundError') {
+          showToast(`Lỗi kết nối COM TX: ${err.message}`);
+          logTech(`Lỗi COM TX: ${err.message}`);
+        }
+      }
+    }
+
+    async function disconnectTx() {
+      state.txReadActive = false;
+      try {
+        if (state.txReader) {
+          await state.txReader.cancel();
+          state.txReader.releaseLock();
+          state.txReader = null;
+        }
+        if (state.txPort) {
+          await state.txPort.close();
+          state.txPort = null;
+        }
+      } catch (_) {}
+      state.txConnected = false;
+      if (!state.rxConnected) state.lightStatus = 'IDLE';
+      logTech('Đã ngắt kết nối COM Phát (TX).');
+      renderUI();
+    }
+
+    async function connectRx() {
+      if (!('serial' in navigator)) {
+        el.browserNote.classList.add('show');
+        showToast('Trình duyệt không hỗ trợ Web Serial API.');
+        return;
+      }
+      if (state.isDemo) setDemoMode(false);
+
+      try {
+        const port = await navigator.serial.requestPort();
+        await port.open({ baudRate: BAUD_RATE });
+        state.rxPort = port;
+        state.rxConnected = true;
+        state.usesExplicitHeartbeat = false;
+        state.lightStatus = 'LIGHT_OK';
+        state.lastHeartbeatAt = Date.now();
+        logTech(`Đã kết nối COM Thu (RX) @ ${BAUD_RATE} baud.`);
+        showToast('Đã kết nối cổng COM Thu (RX).');
+        renderUI();
+        if (port.readable) startPortReadLoop(port, 'rx');
+      } catch (err) {
+        if (err.name !== 'NotFoundError') {
+          showToast(`Lỗi kết nối COM RX: ${err.message}`);
+          logTech(`Lỗi COM RX: ${err.message}`);
+        }
+      }
+    }
+
+    async function disconnectRx() {
       state.rxReadActive = false;
       try {
         if (state.rxReader) {
@@ -1444,117 +1608,43 @@
           await state.rxPort.close();
           state.rxPort = null;
         }
-      } catch (err) {
-        appendTechLog(`Cảnh báo khi đóng COM RX: ${err.message}`);
-      } finally {
-        state.rxConnected = false;
-        state.lightStatus = 'DISCONNECTED';
-        state.lightOkSince = null;
-        renderAllUI();
-        addChatMessage('sys', 'Đã ngắt kết nối cổng COM Thu (RX).');
-      }
+      } catch (_) {}
+      state.rxConnected = false;
+      state.usesExplicitHeartbeat = false;
+      if (!state.txConnected) state.lightStatus = 'IDLE';
+      logTech('Đã ngắt kết nối COM Thu (RX).');
+      renderUI();
     }
 
-    async function startRxReadLoop() {
-      if (!state.rxPort || !state.rxPort.readable) return;
-      state.rxReadActive = true;
-      const decoder = new TextDecoder();
-      let buffer = '';
+    /** Phát nội dung ra cổng COM TX (luôn gắn \n ở cuối) hoặc chạy Demo */
+    async function transmitText(raw) {
+      const text = prepareTxText(raw).trim();
+      if (!text) return;
 
-      try {
-        state.rxReader = state.rxPort.readable.getReader();
-        while (state.rxReadActive) {
-          const { value, done } = await state.rxReader.read();
-          if (done) break;
-          if (value) {
-            buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split(/\r?\n/);
-            buffer = lines.pop();
-            for (const line of lines) {
-              handleRxLine(line);
-            }
-          }
-        }
-      } catch (err) {
-        if (state.rxReadActive) {
-          appendTechLog(`Mất kết nối COM RX: ${err.message}`);
-          showToast('Cổng COM Thu (RX) bị ngắt kết nối.');
-          await disconnectRxPort();
-        }
-      } finally {
-        if (state.rxReader) {
-          try { state.rxReader.releaseLock(); } catch (_) {}
-          state.rxReader = null;
-        }
-      }
-    }
-
-    async function connectTxPort() {
-      if (!('serial' in navigator)) {
-        el.browserWarning.classList.add('show');
-        showToast('Trình duyệt không hỗ trợ Web Serial API.');
-        return;
-      }
-      if (state.isDemo) toggleDemo(false);
-
-      try {
-        const baudRate = parseInt(el.baudSelect.value, 10) || 9600;
-        const port = await navigator.serial.requestPort();
-        await port.open({ baudRate });
-
-        state.txPort = port;
-        state.txConnected = true;
-
-        appendTechLog(`Đã kết nối COM Phát (TX) @ ${baudRate} baud.`);
-        addChatMessage('sys', `Đã kết nối cổng COM Phát (TX) ở tốc độ ${baudRate} baud.`);
-        renderAllUI();
-      } catch (err) {
-        if (err.name !== 'NotFoundError') {
-          showToast(`Lỗi kết nối COM TX: ${err.message}`);
-          appendTechLog(`Lỗi COM TX: ${err.message}`);
-        }
-      }
-    }
-
-    async function disconnectTxPort() {
-      try {
-        if (state.txPort) {
-          await state.txPort.close();
-          state.txPort = null;
-        }
-      } catch (err) {
-        appendTechLog(`Cảnh báo khi đóng COM TX: ${err.message}`);
-      } finally {
-        state.txConnected = false;
-        renderAllUI();
-        addChatMessage('sys', 'Đã ngắt kết nối cổng COM Phát (TX).');
-      }
-    }
-
-    /** Gửi dữ liệu ra cổng COM TX (định dạng <tin_nhan>\n) */
-    async function sendTxMessage(rawText) {
-      const prepared = getPreparedPayload(rawText).trim();
-      if (!prepared) return;
-
-      const bytes = getUtf8ByteLength(prepared);
+      const bytes = getByteLength(text);
       if (bytes > MAX_PAYLOAD_BYTES) {
-        showToast(`Tin nhắn vượt quá ${MAX_PAYLOAD_BYTES} byte (${bytes} byte). Vui lòng rút gọn!`);
+        showToast(`Vượt quá giới hạn ${MAX_PAYLOAD_BYTES} byte (hiện tại ${bytes} byte).`);
         return;
       }
 
-      // Nếu đang ở Chế độ Demo
+      // Chế độ Demo
       if (state.isDemo) {
         if (!state.demoLightOk) {
           showToast('Mất ánh sáng — Không thể gửi tin nhắn!');
           return;
         }
-        addChatMessage('tx', prepared);
-        appendTechLog(`DEMO TX >> ${prepared}`);
+        flashTxLed();
+        state.txSentCount++;
+        el.txCountLabel.textContent = `Tổng phát: ${state.txSentCount}`;
+        el.txLastText.textContent = `Gói vừa phát: ${text} • ${getTimeStr()}`;
+        logTech(`DEMO TX >> ${text}`);
+
         setTimeout(() => {
           if (state.isDemo && state.demoLightOk) {
-            handleRxLine(`MSG:${prepared}`);
+            addReceivedMessage(text);
+            logTech(`DEMO RX << ${text}`);
           }
-        }, 320);
+        }, 250);
         return;
       }
 
@@ -1566,51 +1656,51 @@
 
       try {
         const writer = state.txPort.writable.getWriter();
-        await writer.write(textEncoder.encode(prepared + '\n'));
+        await writer.write(textEncoder.encode(text + '\n'));
         writer.releaseLock();
 
-        addChatMessage('tx', prepared);
-        appendTechLog(`TX >> ${prepared}`);
+        flashTxLed();
+        state.txSentCount++;
+        el.txCountLabel.textContent = `Tổng phát: ${state.txSentCount}`;
+        el.txLastText.textContent = `Gói vừa phát: ${text} • ${getTimeStr()}`;
+        logTech(`TX >> ${text}`);
       } catch (err) {
         showToast(`Lỗi gửi dữ liệu: ${err.message}`);
-        appendTechLog(`Lỗi TX: ${err.message}`);
+        logTech(`Lỗi TX: ${err.message}`);
       }
     }
 
     // =========================================================================
-    // CHẾ ĐỘ DEMO & BỘ GIÁM SÁT WATCHDOG 3 GIÂY
+    // CHẾ ĐỘ DEMO & BỘ GIÁM SÁT HEARTBEAT 3.5 GIÂY
     // =========================================================================
-    function toggleDemo(forceState) {
-      const next = typeof forceState === 'boolean' ? forceState : !state.isDemo;
-      if (next && (state.rxConnected || state.txConnected)) {
+    function setDemoMode(enabled) {
+      if (enabled && (state.txConnected || state.rxConnected)) {
         showToast('Hãy ngắt kết nối cổng COM thật trước khi bật Chế độ Demo.');
         return;
       }
-      state.isDemo = next;
-      if (state.isDemo) {
+      state.isDemo = enabled;
+      if (enabled) {
         state.demoLightOk = true;
-        state.lightOkSince = Date.now();
-        addChatMessage('sys', 'Đã bật Chế độ Demo — Đang giả lập trạng thái CÓ ÁNH SÁNG.');
+        logTech('[Demo] Đã bật Chế độ Demo (Giả lập Có ánh sáng).');
       } else {
-        state.lightOkSince = null;
-        addChatMessage('sys', 'Đã tắt Chế độ Demo.');
+        logTech('[Demo] Đã tắt Chế độ Demo.');
       }
-      renderAllUI();
+      renderUI();
     }
 
-    // Vòng lặp 500ms: kiểm tra Watchdog 3 giây cho COM RX & cập nhật đồng hồ ổn định
+    // Kiểm tra watchdog 3.5s nếu Bo Thu có gửi giao thức heartbeat STATUS:LIGHT_OK
     setInterval(() => {
-      if (!state.isDemo && state.rxConnected && state.lightStatus === 'LIGHT_OK') {
-        if (Date.now() - state.lastHeartbeatAt > HEARTBEAT_TIMEOUT_MS) {
-          appendTechLog('Watchdog: Quá 3 giây không nhận heartbeat -> Mất ánh sáng.');
-          setLightStatus('LIGHT_LOST');
-          return;
+      if (
+        !state.isDemo &&
+        state.rxConnected &&
+        state.usesExplicitHeartbeat &&
+        state.lightStatus === 'LIGHT_OK'
+      ) {
+        if (Date.now() - state.lastHeartbeatAt > RX_HEARTBEAT_TIMEOUT_MS) {
+          logTech('Watchdog: Quá 3.5 giây không nhận heartbeat -> Mất ánh sáng.');
+          state.lightStatus = 'LIGHT_LOST';
+          renderUI();
         }
-      }
-      // Cập nhật bộ đếm thời gian ổn định trên banner
-      const isOk = state.isDemo ? state.demoLightOk : (state.lightStatus === 'LIGHT_OK');
-      if (isOk && state.lightOkSince && !(state.mode === 'TX' && !state.isDemo)) {
-        el.opticalTimer.textContent = formatDuration(Date.now() - state.lightOkSince);
       }
     }, 500);
 
@@ -1618,91 +1708,75 @@
     // GẮN SỰ KIỆN GIAO DIỆN
     // =========================================================================
     el.modeTabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        state.mode = tab.dataset.mode;
-        renderAllUI();
-      });
+      tab.addEventListener('click', () => setMode(tab.dataset.mode, true));
     });
 
-    el.connectRxBtn.addEventListener('click', () => {
-      if (state.rxConnected) disconnectRxPort();
-      else connectRxPort();
+    window.addEventListener('hashchange', () => {
+      setMode(readModeFromHash(), false);
     });
 
-    el.connectTxBtn.addEventListener('click', () => {
-      if (state.txConnected) disconnectTxPort();
-      else connectTxPort();
+    el.demoSwitch.addEventListener('click', () => setDemoMode(!state.isDemo));
+    el.demoSwitch.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        setDemoMode(!state.isDemo);
+      }
     });
+    el.enableDemoQuickBtn.addEventListener('click', () => setDemoMode(true));
 
-    el.demoBtn.addEventListener('click', () => toggleDemo());
-    el.enableDemoFromWarn.addEventListener('click', () => toggleDemo(true));
-
-    el.demoToggleLightBtn.addEventListener('click', () => {
+    el.demoLightBtn.addEventListener('click', () => {
       state.demoLightOk = !state.demoLightOk;
-      state.lightOkSince = state.demoLightOk ? Date.now() : null;
-      appendTechLog(`DEMO >> ${state.demoLightOk ? 'STATUS:LIGHT_OK' : 'STATUS:LIGHT_LOST'}`);
-      renderAllUI();
+      logTech(`[Demo] ${state.demoLightOk ? 'STATUS:LIGHT_OK (Có ánh sáng)' : 'STATUS:LIGHT_LOST (Che tay - Mất ánh sáng)'}`);
+      renderUI();
     });
 
-    const sampleDemoMsgs = [
-      'Xin chao tu Bo Phat Li-Fi 40kHz!',
-      'Tin hieu anh sang on dinh 100%',
-      'Do an truyen du lieu quang hoc thanh cong'
-    ];
-    let sampleIdx = 0;
-    el.demoSendSampleRxBtn.addEventListener('click', () => {
-      if (!state.demoLightOk) {
-        showToast('Đang giả lập Mất ánh sáng — hãy chuyển sang Có ánh sáng để nhận tin.');
-        return;
-      }
-      const txt = sampleDemoMsgs[sampleIdx % sampleDemoMsgs.length];
-      sampleIdx++;
-      handleRxLine(`MSG:${txt}`);
+    el.connectTxBtn.addEventListener('click', connectTx);
+    el.disconnectTxBtn.addEventListener('click', disconnectTx);
+    el.connectRxBtn.addEventListener('click', connectRx);
+    el.disconnectRxBtn.addEventListener('click', disconnectRx);
+
+    el.beepToggleBtn.addEventListener('click', () => {
+      state.beepEnabled = !state.beepEnabled;
+      el.beepToggleBtn.textContent = state.beepEnabled ? 'Âm báo bíp: Bật' : 'Âm báo bíp: Tắt';
+      if (state.beepEnabled) playRxBeep();
     });
 
-    el.soundBtn.addEventListener('click', () => {
-      state.soundEnabled = !state.soundEnabled;
-      el.soundBtn.textContent = state.soundEnabled ? 'Âm báo: Bật' : 'Âm báo: Tắt';
-      if (state.soundEnabled) playBeep();
+    el.clearRxBtn.addEventListener('click', () => {
+      state.rxMessages = [];
+      renderRxTable();
+      showToast('Đã xóa danh sách tin đã nhận.');
     });
 
-    el.clearChatBtn.addEventListener('click', () => {
-      el.chatFeed.innerHTML = '';
-      state.txCount = 0;
-      state.rxCount = 0;
-      el.txCount.textContent = '0';
-      el.rxCount.textContent = '0';
-      addChatMessage('sys', 'Đã xóa lịch sử trò chuyện.');
-    });
-
-    el.requireConfirmChk.addEventListener('change', () => {
-      if (!el.requireConfirmChk.checked) {
-        el.manualLightConfirmedChk.checked = false;
-      }
-      renderAllUI();
-    });
-
-    el.manualLightConfirmedChk.addEventListener('change', renderAllUI);
     el.stripAccentChk.addEventListener('change', updateByteCounter);
-    el.msgInput.addEventListener('input', updateByteCounter);
+    el.txInput.addEventListener('input', updateByteCounter);
 
-    el.chatForm.addEventListener('submit', (e) => {
+    // Nhấn Enter trong ô gõ chữ để phát ngay (Shift+Enter không gửi)
+    el.txInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        el.txForm.requestSubmit();
+      }
+    });
+
+    el.txForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const val = el.msgInput.value;
+      const val = el.txInput.value;
       if (!val.trim()) return;
-      sendTxMessage(val);
-      el.msgInput.value = '';
+      transmitText(val);
+      el.txInput.value = '';
       updateByteCounter();
-      el.msgInput.focus();
+      el.txInput.focus();
     });
 
     // =========================================================================
     // KHỞI TẠO BAN ĐẦU
     // =========================================================================
     if (!('serial' in navigator)) {
-      el.browserWarning.classList.add('show');
+      el.browserNote.classList.add('show');
     }
-    renderAllUI();
+    state.mode = readModeFromHash();
+    renderRxTable();
+    renderUI();
   </script>
 </body>
 </html>
